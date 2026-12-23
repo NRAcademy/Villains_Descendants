@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Зельеварение</title>
+<link rel="stylesheet" href="../оформление/стиль.css">
+<style>
+/* ---------- карточка рецепта ---------- */
+.rows { width: 100%; margin-top: 2.6cqw; }
+.row { display: flex; justify-content: space-between; gap: 3cqw; padding: 1.2cqw .4cqw 1cqw; font-size: 3cqw; border-bottom: 1px solid rgba(255,255,255,.55); text-align: right; }
+.row span:first-child { text-align: left; opacity: .92; }
+.slots { display: flex; justify-content: center; gap: 3.4cqw; margin: auto 0 0; width: 100%; padding-top: 3cqw; }
+.slot { position: relative; width: 17cqw; aspect-ratio: 1; background: url("../ингредиенты/ингредиент_пустой.png") center/contain no-repeat; transition: transform .2s var(--ease), filter .2s; }
+.slot.filled { cursor: pointer; }
+.slot.filled:hover { filter: brightness(.8); }
+.slot .tile { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; animation: pop .35s var(--ease); }
+.slot .tile.raw { inset: 14%; width: 72%; height: 72%; }
+.slot.filled::before { content: ""; position: absolute; inset: 0; background: #0b0a12; border-radius: 8%; z-index: -1; }
+.slot i { position: absolute; left: -1.6cqw; top: -1.8cqw; width: 4.6cqw; height: 4.6cqw; border-radius: 50%; background: #1c1650; border: 1px solid rgba(255,255,255,.7);
+  font: 2.6cqw/4.3cqw var(--u); font-style: normal; text-align: center; z-index: 2; display: none; }
+.ordered .slot i { display: block; }
+.foot { display: flex; align-items: center; justify-content: center; gap: 6cqw; width: 100%; margin-top: 3.4cqw; }
+.timer { font-size: 12cqw; line-height: 1; letter-spacing: .02em; font-variant-numeric: tabular-nums;
+  background: var(--silver); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 8px rgba(255,255,255,.35)); }
+.timer.low { background: linear-gradient(180deg,#fff,#ffb3c0 60%,#ff5070); -webkit-background-clip: text; background-clip: text; animation: beat 1s infinite; }
+.ready { width: 30cqw; aspect-ratio: 520/116; background: url("готово.png") center/contain no-repeat; transition: transform .15s, filter .2s; }
+.ready:hover { filter: brightness(1.2); } .ready:active { transform: scale(.95); }
+.ready:disabled { filter: grayscale(1) brightness(.6); }
+.say { position: absolute; left: 50%; bottom: 3.4cqw; transform: translate(-50%, 8px); padding: 1.2cqw 3.6cqw; font-size: 2.8cqw; white-space: nowrap; border-radius: 3cqw;
+  background: rgba(15,10,40,.92); border: 1px solid rgba(255,255,255,.5); opacity: 0; transition: .3s; pointer-events: none; z-index: 5; }
+.say.on { opacity: 1; transform: translate(-50%, 0); }
+.panel.shake { animation: shake .45s; }
+
+/* ---------- ячейки на круге ---------- */
+.cell { cursor: pointer; }
+.cell.lit .disc { filter: brightness(.42) grayscale(1); }
+.cell.lit img { filter: grayscale(.35) brightness(.7) drop-shadow(0 4px 6px rgba(0,0,0,.5)); }
+.cell.lit:hover .disc, .cell.lit.picked .disc { filter: none; }
+.cell.lit:hover img, .cell.lit.picked img { filter: drop-shadow(0 0 10px rgba(200,180,255,.8)); transform: translate(-50%,-50%) scale(1.08); }
+.cell.lit.picked .disc { transform: scale(1.05); }
+.frozen .cell { pointer-events: none; }
+.result-potion { position: absolute; left: 50%; top: 50%; height: 44%; transform: translate(-50%, -62%); filter: drop-shadow(0 0 22px rgba(255,240,180,.7)); animation: bounce .9s cubic-bezier(.17,.89,.32,1.28) both; z-index: 4; }
+.fail-gif { position: absolute; inset: 4%; background: center/contain no-repeat; z-index: 5; opacity: 0; pointer-events: none; }
+.fail-gif.go { animation: boom 2.4s ease-in-out forwards; }
+
+/* ---------- полноэкранные слои ---------- */
+.layer { position: fixed; inset: 0; z-index: 25000; display: flex; align-items: center; justify-content: center; padding: calc(var(--head) + 10px) 14px 14px;
+  background: rgba(3,2,14,.6); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); opacity: 0; pointer-events: none; transition: opacity .4s; }
+.layer.on { opacity: 1; pointer-events: auto; }
+.count { font-size: clamp(70px, 16vmin, 170px); background: var(--silver); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 0 22px rgba(190,170,255,.8)); }
+.count.tick { animation: count .9s var(--ease); }
+.coffins { display: flex; gap: 3vmin; }
+.coffins img { height: clamp(70px, 16vmin, 150px); filter: brightness(.35); transition: filter .3s, transform .3s var(--ease); }
+.coffins img.on { filter: brightness(1) drop-shadow(0 0 14px rgba(200,180,255,.8)); transform: translateY(-6%); }
+.loading { flex-direction: column; gap: 3vmin; }
+.loading p { margin: 0; font-size: clamp(16px, 2.6vmin, 26px); letter-spacing: .06em; min-height: 1.3em; }
+
+/* ---------- уведомление (тёмная рамка) ---------- */
+.notice { position: relative; width: min(760px, 94vw, calc((100vh - var(--head) - 40px) * 2.09)); aspect-ratio: 1000/477; container-type: inline-size;
+  background: url("../оформление/уведомление.webp") center/100% 100% no-repeat; padding: 6.5cqw 8cqw 5cqw; text-align: center;
+  display: flex; flex-direction: column; align-items: center; transform: scale(.94); transition: transform .4s var(--ease); }
+.layer.on .notice { transform: none; }
+.notice h3 { margin: 0; font-weight: 400; font-size: 6.6cqw; line-height: 1.05; background: var(--silver); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.notice .line { display: flex; align-items: center; gap: 1.2cqw; width: 92%; margin: 2cqw 0 2.4cqw; }
+.notice .line::before, .notice .line::after { content: "◆"; font-size: 1.6cqw; color: #d8d4f0; }
+.notice .line b { flex: 1; height: 1px; background: rgba(216,212,240,.8); }
+.notice p { margin: 0; font-size: 2.55cqw; line-height: 1.4; text-transform: uppercase; color: #eeeaff; }
+.notice small { display: block; margin-top: 1.6cqw; font-size: 2cqw; letter-spacing: .06em; color: #b9b3dc; }
+.notice .ok { margin-top: auto; width: 34cqw; aspect-ratio: 428/96; background: url("../уведомление/понятно.png") center/contain no-repeat; transition: filter .2s, transform .15s; }
+.notice .ok:hover { filter: brightness(1.2); } .notice .ok:active { transform: scale(.96); }
+.notice .start { margin-top: auto; padding: 1.6cqw 6cqw; font-size: 3.4cqw; letter-spacing: .08em; color: #fff; border: 1px solid rgba(235,232,255,.85) !important;
+  background: linear-gradient(180deg, #3a3940, #232228) !important; box-shadow: inset 0 0 0 .5cqw rgba(0,0,0,.45), inset 0 0 0 .65cqw rgba(235,232,255,.3), 0 0 14px rgba(150,130,255,.45);
+  position: relative; transition: transform .15s, filter .2s; }
+.notice .start::before, .notice .start::after { content: ""; position: absolute; top: 50%; width: 2cqw; height: 2cqw; margin-top: -1cqw; background: #fff;
+  clip-path: polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%); }
+.notice .start::before { left: -1.1cqw; } .notice .start::after { right: -1.1cqw; }
+.notice .start:hover { filter: brightness(1.2); } .notice .start:active { transform: scale(.96); }
+
+/* ---------- свиток с историей зелья ---------- */
+.scroll { position: relative; width: min(980px, 96vw, calc((100vh - var(--head) - 30px) * 1.39)); aspect-ratio: 1600/1148; container-type: inline-size;
+  background: url("../оформление/свиток.webp") center/100% 100% no-repeat; transform: scale(.94) rotate(-1deg); transition: transform .5s var(--ease); }
+.layer.on .scroll { transform: none; }
+.scroll .in { position: absolute; left: 24%; right: 13.5%; top: 14.5%; bottom: 15.5%; display: grid; grid-template-columns: 38% 1fr; gap: 3cqw; align-items: center; color: #4a2c22; }
+.scroll .bottle { width: 100%; max-height: 100%; object-fit: contain; filter: drop-shadow(0 8px 12px rgba(80,50,30,.35)); }
+.scroll .txt { overflow: auto; max-height: 100%; font-family: Georgia, "Times New Roman", serif; scrollbar-width: thin; scrollbar-color: rgba(120,80,50,.5) transparent; }
+.scroll h4 { margin: 0 0 1.8cqw; font-weight: 400; font-size: 4cqw; line-height: 1.05; font-family: "Constantine", Georgia, serif; }
+.scroll h4::first-letter { font-size: 175%; float: left; line-height: .8; margin: .05em .06em 0 0; color: #3b211a; }
+.scroll p { margin: 0 0 1.2cqw; font-size: 1.95cqw; line-height: 1.5; text-align: justify; hyphens: auto; }
+.scroll .x { position: absolute; top: 9%; right: 3.5%; width: 7.5cqw; aspect-ratio: 177/117; background: url("кнопка.png") center/contain no-repeat; transition: filter .2s, transform .15s; }
+.scroll .x:hover { filter: brightness(1.15); } .scroll .x:active { transform: scale(.94); }
+
+.scroll .r1, .scroll .r2 { display: none; position: absolute; pointer-events: none; z-index: 3; }
+.scroll .x { min-width: 40px; }
+
+/* телефон вертикально: свиток становится высокой карточкой на той же бумаге */
+@media (orientation: portrait), (max-aspect-ratio: 1/1) {
+  .notice { aspect-ratio: 1200/780; padding: 8cqw 7cqw 6cqw; }
+  .notice h3 { font-size: 8cqw; } .notice p { font-size: 3.5cqw; } .notice small { font-size: 2.8cqw; } .notice .ok { width: 42cqw; } .notice .start { font-size: 4.4cqw; }
+  .scroll { width: min(92vw, 520px); aspect-ratio: auto; max-height: calc(100dvh - var(--head) - 40px); background: none; container-type: inline-size; }
+  .scroll::before { content: ""; position: absolute; inset: 0; background: linear-gradient(170deg, #f3eadc, #eadcc6); border-radius: 2px;
+    box-shadow: 0 18px 40px rgba(0,0,0,.55), inset 0 0 40px rgba(150,110,70,.18); }
+  .scroll::after { content: ""; position: absolute; inset: 3.5cqw; border: 1px solid rgba(160,110,80,.55); pointer-events: none; }
+  .scroll .in { position: relative; inset: auto; display: flex; flex-direction: column; align-items: center; gap: 3cqw; padding: 13cqw 9cqw 22cqw;
+    max-height: calc(100dvh - var(--head) - 40px); overflow: auto; }
+  .scroll .bottle { width: auto; height: min(30vh, 52cqw); flex: none; }
+  .scroll .txt { overflow: visible; max-height: none; }
+  .scroll h4 { font-size: 7.4cqw; text-align: center; } .scroll h4::first-letter { float: none; font-size: 140%; }
+  .scroll p { font-size: 4.1cqw; }
+  .scroll .r1 { display: block; left: -9cqw; top: -10cqw; width: 52cqw; }
+  .scroll .r2 { display: block; right: -6cqw; bottom: -9cqw; width: 34cqw; }
+  .scroll .x { top: 3cqw; right: 3cqw; width: 15cqw; z-index: 4; }
+}
+
+@media (max-height: 520px) and (orientation: landscape) {
+  .row { font-size: 3.3cqw; } .say { font-size: 3.2cqw; }
+  .scroll p { font-size: 2.25cqw; } .scroll h4 { font-size: 4.4cqw; }
+  .notice p { font-size: 2.8cqw; }
+}
+@keyframes pop { from { transform: scale(.4); opacity: 0; } }
+@keyframes beat { 50% { transform: scale(1.06); } }
+@keyframes shake { 20% { transform: translateX(-8px); } 40% { transform: translateX(7px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(3px); } }
+@keyframes bounce { from { opacity: 0; transform: translate(-50%, -20%) scale(.3); } }
+@keyframes boom { 0% { opacity: 0; transform: scale(.6); } 15% { opacity: 1; transform: scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: scale(1.1); } }
+@keyframes count { from { transform: scale(1.6); opacity: 0; } }
+</style>
+</head>
+<body>
+
+<header class="site-header" role="banner">
+  <nav class="header-inner" aria-label="Меню зелья">
+    <a class="header-link" href="../меню/menu.html">НАЗАД</a>
+    <a class="header-link" href="#" data-gallery="instruction">ИНСТРУКЦИЯ</a>
+    <a class="header-link" href="#" data-gallery="handbook">СПРАВОЧНИК</a>
+    <a class="header-link" href="https://vk.com/veneno_bianco" target="_blank" rel="noopener">ПОМОЩЬ</a>
+  </nav>
+</header>
+
+<video class="bg" src="фон.mp4" autoplay muted loop playsinline poster="фон.webp"></video>
+<div class="bg-veil"></div>
+
+<main class="stage">
+  <h1 class="title">ЗЕЛЬЕВАРЕНИЕ</h1>
+  <div class="arena">
+    <div class="orbit" id="orbit">
+      <div class="ring"></div><div class="stand"></div>
+      <div class="spin" id="spin"></div>
+      <div class="fail-gif" id="failGif"></div>
+    </div>
+    <section class="panel" id="panel">
+      <h2 id="pTitle"></h2>
+      <div class="divider"><i></i></div>
+      <p id="pTask"></p>
+      <div class="rows">
+        <div class="row"><span>Сложность</span><span id="pDiff"></span></div>
+        <div class="row"><span>Цвет</span><span id="pColor"></span></div>
+        <div class="row"><span>Подсказка</span><span id="pHint"></span></div>
+      </div>
+      <div class="slots" id="slots"></div>
+      <div class="foot"><div class="timer" id="timer">00:00</div><button class="ready" id="ready" aria-label="Готово"></button></div>
+      <div class="say" id="say"></div>
+    </section>
+  </div>
+</main>
+
+<!-- старт / уведомления -->
+<div class="layer" id="noticeLayer"><div class="notice" id="notice"></div></div>
+<!-- отсчёт -->
+<div class="layer" id="countLayer"><div class="count" id="count">3</div></div>
+<!-- загрузка результата -->
+<div class="layer loading" id="loadLayer">
+  <div class="coffins"><img src="../загрузка/первый_гроб.png" alt=""><img src="../загрузка/второй_гроб.png" alt=""><img src="../загрузка/третий_гроб.png" alt=""></div>
+  <p id="loadText"></p>
+</div>
+<!-- свиток -->
+<div class="layer" id="scrollLayer">
+  <div class="scroll"><div class="in"><img class="bottle" id="sBottle" alt=""><div class="txt"><h4 id="sTitle"></h4><div id="sText"></div></div></div>
+    <button class="x" id="sClose" aria-label="Закрыть"></button>
+    <img class="r1" src="../оформление/розы1.webp" alt=""><img class="r2" src="../оформление/розы2.webp" alt=""></div>
+</div>
+
+<script src="../раунды.js"></script>
+<script src="../оформление/общее.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const T = POTION_TEXTS, ING = INGREDIENTS;
+  const fill = (s, extra = {}) => s.replace(/\{(\w+)\}/g, (m, k) => (k in extra ? extra[k] : (round && round[k] != null ? round[k] : m)));
+  const fmt = s => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+  const toMenu = () => { location.href = '../меню/menu.html'; };
+  const plural = (n, one, few, many) => { const a = n % 10, b = n % 100; return a === 1 && b !== 11 ? one : a >= 2 && a <= 4 && (b < 12 || b > 14) ? few : many; };
+
+  /* ---------- какой раунд ---------- */
+  const id = new URLSearchParams(location.search).get('id');
+  const round = POTION_ROUNDS.find(r => r.id === id);
+  if (!round) { toMenu(); return; }
+  document.title = 'Зельеварение — ' + round.title;
+  const N = round.recipe.length;
+
+  /* ---------- карточка ---------- */
+  $('pTitle').textContent = round.title.toUpperCase();
+  $('pTask').textContent = T.task;
+  $('pDiff').textContent = round.difficulty || '—';
+  $('pColor').textContent = round.color || '—';
+  $('pHint').textContent = round.hint || '—';
+  if (round.ordered) $('panel').classList.add('ordered');
+  const slotEls = Array.from({ length: N }, (_, i) => { const d = document.createElement('div'); d.className = 'slot'; d.innerHTML = `<i>${i + 1}</i>`; $('slots').appendChild(d); return d; });
+  $('timer').textContent = fmt(round.time);
+
+  /* ---------- круг ---------- */
+  const cells = round.choices.slice(0, 6).map(key => {
+    const ing = ING[key] || { name: key, img: '' };
+    const c = document.createElement('div'); c.className = 'cell lit'; c.dataset.key = key; c.title = ing.name;
+    c.innerHTML = `<div class="disc"></div><img src="${zelPath(ing.img)}" alt="${ing.name}">`;
+    $('spin').appendChild(c); return c;
+  });
+
+  /* ---------- звуки ---------- */
+  const music = new Audio('фоновая_мелодия.mp3'); music.loop = true; music.volume = .3;
+  const sndOk = new Audio('успех.mp3'), sndFail = new Audio('провал.mp3'); sndFail.volume = .4;
+  const play = a => { try { a.currentTime = 0; a.play().catch(() => {}); } catch (e) {} };
+
+  /* ---------- уведомления ---------- */
+  function notice(title, text, small, btn, onBtn) {
+    $('notice').innerHTML = `<h3>${title}</h3><div class="line"><b></b></div><p>${text}</p>${small ? `<small>${small}</small>` : ''}
+      ${btn === 'start' ? '<button class="start" id="nBtn">НАЧАТЬ ВАРКУ</button>' : '<button class="ok" id="nBtn" aria-label="Понятно"></button>'}`;
+    $('noticeLayer').classList.add('on');
+    $('nBtn').onclick = () => { $('noticeLayer').classList.remove('on'); onBtn && onBtn(); };
+  }
+  const stamp = () => new Date().toLocaleDateString('ru-RU') + ' · ' + new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+
+  /* ---------- уже варил сегодня ---------- */
+  const today = PotionDay.get(id);
+  if (today) {
+    $('spin').classList.add('frozen');
+    notice(T.waitTitle, fill(T.wait), today.ok ? 'Сегодня: сварено успешно' : 'Сегодня: не получилось', 'ok', toMenu);
+    return;
+  }
+
+  /* ---------- старт ---------- */
+  notice(round.title, `${N} ${plural(N,'ингредиент','ингредиента','ингредиентов')} · ${round.time} ${plural(round.time,'секунда','секунды','секунд')} на варку`, 'После нажатия начнётся отсчёт. Попытка — одна в день.', 'start', countdown);
+
+  let chosen = Array(N).fill(null), active = false, left = round.time, timerId = null, startedAt = 0;
+
+  function countdown() {
+    PotionDay.set(id, { ok: false, started: true });   // попытка засчитана с начала варки
+    play(music);
+    const L = $('countLayer'), c = $('count'); L.classList.add('on');
+    const seq = ['3', '2', '1', 'СТАРТ!']; let i = 0;
+    const step = () => {
+      if (i === seq.length) { L.classList.remove('on'); begin(); return; }
+      c.textContent = seq[i++]; c.classList.remove('tick'); void c.offsetWidth; c.classList.add('tick'); setTimeout(step, 850);
+    };
+    step();
+  }
+  function begin() {
+    active = true; startedAt = Date.now();
+    timerId = setInterval(() => {
+      left--; $('timer').textContent = fmt(Math.max(0, left));
+      $('timer').classList.toggle('low', left <= 10);
+      if (left <= 0) finish();
+    }, 1000);
+  }
+
+  /* ---------- выбор ---------- */
+  function say(t) { const s = $('say'); s.textContent = t; s.classList.add('on'); clearTimeout(say.t); say.t = setTimeout(() => s.classList.remove('on'), 1700); }
+  function render() {
+    slotEls.forEach((el, i) => {
+      el.querySelector('.tile')?.remove(); el.classList.toggle('filled', !!chosen[i]);
+      if (!chosen[i]) return;
+      const ing = ING[chosen[i]] || {};
+      const img = document.createElement('img'); img.className = 'tile' + (ing.tile ? '' : ' raw'); img.alt = ing.name || ''; img.src = zelPath(ing.tile || ing.img);
+      el.appendChild(img);
+    });
+    cells.forEach(c => c.classList.toggle('picked', chosen.includes(c.dataset.key)));
+  }
+  cells.forEach(c => c.addEventListener('click', () => {
+    if (!active) return;
+    const key = c.dataset.key;
+    if (chosen.includes(key)) { chosen[chosen.indexOf(key)] = null; render(); return; }   // повторное нажатие — отменить
+    const free = chosen.indexOf(null);
+    if (free === -1) { say('Все ячейки заняты — нажми на ячейку, чтобы освободить'); return; }
+    chosen[free] = key; render();
+  }));
+  slotEls.forEach((el, i) => el.addEventListener('click', () => { if (!active || !chosen[i]) return; chosen[i] = null; render(); }));
+  $('ready').addEventListener('click', () => {
+    if (!active) return;
+    if (chosen.includes(null)) { say(`Выбери все ${N} ${plural(N,'ингредиент','ингредиента','ингредиентов')}`); $('panel').classList.remove('shake'); void $('panel').offsetWidth; $('panel').classList.add('shake'); return; }
+    finish();
+  });
+
+  /* ---------- результат ---------- */
+  function correct() {
+    if (chosen.includes(null)) return false;
+    if (round.ordered) return round.recipe.every((k, i) => chosen[i] === k);
+    const a = [...chosen].sort().join(','), b = [...round.recipe].sort().join(',');
+    return a === b;
+  }
+  function finish() {
+    if (!active) return;
+    active = false; clearInterval(timerId);
+    $('spin').classList.add('frozen'); $('ready').disabled = true;
+    const spent = Math.min(round.time, Math.round((Date.now() - startedAt) / 1000));
+    const ok = correct();
+    PotionDay.set(id, { ok, time: spent });
+
+    // загрузка
+    const L = $('loadLayer'), imgs = L.querySelectorAll('img'), txt = $('loadText'), full = 'Загружаем результат...';
+    L.classList.add('on'); let k = 0, ch = 0; txt.textContent = '';
+    const a = setInterval(() => { imgs.forEach((im, i) => im.classList.toggle('on', i === k % 3)); k++; }, 420);
+    const b = setInterval(() => { txt.textContent = full.slice(0, ++ch); if (ch >= full.length) clearInterval(b); }, 45);
+    setTimeout(() => { clearInterval(a); clearInterval(b); L.classList.remove('on'); ok ? win(spent) : lose(); }, 3200);
+  }
+  function win(spent) {
+    play(sndOk); music.pause();
+    $('timer').textContent = 'УСПЕХ'; $('timer').classList.remove('low');
+    const p = document.createElement('img'); p.className = 'result-potion'; p.src = zelPath(round.potion); p.alt = round.title; $('orbit').appendChild(p);
+    setTimeout(() => {
+      $('sBottle').src = zelPath(round.potion); $('sTitle').textContent = round.title;
+      $('sText').innerHTML = (round.story || []).map(t => `<p>${t}</p>`).join('');
+      $('scrollLayer').classList.add('on');
+    }, 1300);
+    $('sClose').onclick = () => {
+      $('scrollLayer').classList.remove('on');
+      setTimeout(() => notice(T.successTitle, fill(T.success), `${round.title} · сварено за ${fmt(spent)} · ${stamp()}`, 'ok', toMenu), 250);
+    };
+  }
+  function lose() {
+    play(sndFail); music.pause();
+    $('timer').textContent = 'ПРОВАЛ'; $('timer').classList.remove('low');
+    const g = $('failGif'); g.style.backgroundImage = `url('провал_гиф.gif?t=${Date.now()}')`; g.classList.add('go');
+    setTimeout(() => notice(T.failTitle, fill(T.fail), `${round.title} · ${stamp()}`, 'ok', toMenu), 2300);
+  }
+
+  // предзагрузка картинок результата
+  [zelPath(round.potion), '../оформление/свиток.webp', '../оформление/уведомление.webp', 'провал_гиф.gif'].forEach(s => { const i = new Image(); i.src = s; });
+})();
+</script>
+</body>
+</html>
