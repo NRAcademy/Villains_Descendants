@@ -95,7 +95,7 @@ const onScroll=()=>hdr.classList.toggle('scrolled',scrollY>40);addEventListener(
 
 /* ---------- курсор ---------- */
 const cur=document.getElementById('cursor');
-const TIP_X=41,TIP_Y=57;              // кончик пера на картинке курсора
+const TIP_X=0,TIP_Y=0;              // точка нажатия — верхний левый угол курсора
 const fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
 let mx=-100,my=-100;
 addEventListener('pointermove',e=>{
