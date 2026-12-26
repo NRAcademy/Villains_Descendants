@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#000000" />
+<title>VILLAINS DESCENDANTS — Выбор общежития</title>
+<style>
+@font-face { font-family: 'AmericanaTOT'; src: url('Главная/шрифты/AmericanaTOT.otf') format('opentype'); }
+@font-face { font-family: 'Anticva'; src: url('Главная/шрифты/Anticva.otf') format('opentype'); }
+@font-face { font-family: 'Constantine'; src: url('Главная/шрифты/Constantine.ttf') format('truetype'); }
+
+:root { --ease: cubic-bezier(.22, .8, .2, 1); --wine: #883a3a; --ink: #3e3832; }
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  min-height: 100%; background: #000; scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%; scrollbar-width: thin; scrollbar-color: #4a2020 #000;
+}
+body {
+  margin: 0; min-height: 100%; background: #000; color: #fff;
+  font-family: 'AmericanaTOT', sans-serif; overflow-x: clip;
+  -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
+}
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: #000; }
+::-webkit-scrollbar-thumb { background: #4a2020; border-radius: 8px; }
+::-webkit-scrollbar-thumb:hover { background: var(--wine); }
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; text-decoration: none; }
+a, button, .fifth-columns li { cursor: url("Главная/курсор/custom-cursor.png") 0 0, auto !important; }
+a:focus-visible, button:focus-visible { outline: 1px solid rgba(255,255,255,.85); outline-offset: 6px; }
+.menu a:focus-visible { outline-color: var(--ink); }
+
+/* ---- курсор-перо и лепестки ---- */
+#cursor { position: fixed; left: 0; top: 0; width: 60px; height: 60px; pointer-events: none; z-index: 99999999; will-change: transform; display: none; }
+#petals { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 99999998; }
+@media (hover: hover) and (pointer: fine) {
+  html.cursor-on, html.cursor-on * { cursor: none !important; }
+  html.cursor-on #cursor { display: block; }
+}
+
+/* ---- полоса прогресса ---- */
+.scroll-progress {
+  position: fixed; top: 0; left: 0; width: 100%; height: 3px; z-index: 1100;
+  transform: scaleX(var(--p, 0)); transform-origin: 0 50%; pointer-events: none;
+  background: linear-gradient(90deg, var(--wine), #e8d9c4); box-shadow: 0 0 10px rgba(136, 58, 58, .8);
+}
+
+/* ==== ШАПКА (как на главной) ==== */
+.site-header {
+  position: fixed; top: 0; left: 0; width: var(--page-w, 100%); z-index: 1000; container: bar / inline-size;
+  background: rgba(1, 1, 1, .777);
+  transition: background .45s, box-shadow .45s;
+}
+.site-header.scrolled {
+  background: rgba(1,1,1,.86);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 1px 0 rgba(255,255,255,.07), 0 10px 30px rgba(0,0,0,.5);
+}
+.header-inner { width: 100%; height: 2.3cm; transition: height .45s var(--ease); padding: 0 6cm 0 4cm; display: flex; justify-content: flex-end; align-items: center; gap: 80px; }
+.site-header.scrolled .header-inner { height: 1.75cm; }
+.header-link { position: relative; font-family: 'Anticva', serif; font-size: 24px; transition: .3s; }
+.header-link:hover { text-shadow: 0 0 10px white; }
+.header-link::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -6px; height: 1px; background: currentColor;
+  transform: scaleX(0); transform-origin: left; transition: transform .4s var(--ease);
+}
+.header-link:hover::after { transform: scaleX(1); }
+
+/* Вёрстка зависит от реальной ширины страницы, а не окна:
+   работает и на телефоне, и когда страницу сжимает боковая панель браузера */
+.page { container: page / inline-size; overflow-x: clip; }
+
+/* ==== ЗАНЯТЫЕ РОЛИ ==== */
+@font-face { font-family: "Gangitem"; src: url("Главная/шрифты/Gangitem.ttf") format("truetype"); }
+.menu { position: relative; color: #2f2a27; }
+/* стол с бумагами */
+.desk { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.desk::before { content: ""; position: absolute; inset: 0; background: url("Роли/стол.webp") 50% 0 / auto 940px no-repeat; }
+.desk::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(0,0,0,.5), rgba(0,0,0,.05) 260px, rgba(0,0,0,.2) 420px, #000 98%), radial-gradient(120% 70% at 50% 25%, transparent 35%, #000 95%); }
+.desk { max-height: 940px; }
+.stage { position: relative; min-height: calc(100vh - 170px); min-height: calc(100svh - 170px); padding: 112px 24px 34px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+
+[hidden] { display: none !important; }
+.stage { justify-content: flex-start; min-height: 100vh; }
+.hello { text-align: center; color: #fff; margin: 6px 0 30px; }
+.hello h1 { margin: 0; font: normal clamp(33px, 7.4cqw, 72px) / 1.05 'Constantine', serif; letter-spacing: -.045em; text-transform: uppercase; text-shadow: 0 0 10px rgba(255,255,255,.45), 0 0 24px rgba(255,255,255,.3); }
+.hello svg { display: block; width: min(480px, 80%); margin: 12px auto; filter: drop-shadow(0 0 4px rgba(255,255,255,.6)); }
+.hello p { margin: 0 auto; max-width: 760px; font: normal clamp(15px, 2.6cqw, 19px) / 1.4 'Anticva', serif; }
+
+.sheet-back, .sheet-main { position: absolute; background: #cfc9c4 url("Роли/бумага.webp") 50% 0 / 100% auto repeat-y; box-shadow: 0 18px 50px rgba(0,0,0,.65), 0 2px 6px rgba(0,0,0,.5); }
+.sheet-back { inset: 10px -13px -10px 15px; filter: brightness(.55); }
+.sheet-back.two { inset: 0 14px 4px -12px; filter: brightness(.7); }
+.sheet-main { inset: 0; }
+.sheet-main::before { content: ""; position: absolute; inset: 14px; border: 1px solid rgba(60,45,38,.45); outline: 1px solid rgba(60,45,38,.2); outline-offset: -5px; }
+.book { position: relative; width: 100%; max-width: 1140px; }
+.book-in { position: relative; padding: 38px 44px 44px; }
+
+/* поиск и выбор игры */
+.tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 18px; }
+.search { flex: 1 1 260px; max-width: 420px; height: 44px; padding: 0 18px; border: 1px solid rgba(70,50,42,.55); border-radius: 0; background: rgba(250,247,243,.8); color: #2f2a27; font: normal 17px 'Anticva', serif; outline: none; -webkit-user-select: text; user-select: text; -webkit-appearance: none; appearance: none; }
+.search:focus { border-color: #8a2f27; box-shadow: 0 0 0 2px rgba(138,47,39,.2); }
+.search::placeholder { color: #85776d; opacity: 1; }
+.games { display: flex; }
+.game { height: 44px; padding: 0 17px; border: 1px solid rgba(70,50,42,.55); margin-left: -1px; background: rgba(226,219,212,.7); color: #4a3c35; font: normal 16px 'Anticva', 'Constantine', serif; transition: background .3s, color .3s; }
+.game.on { background: #7c2a24; color: #fff; }
+
+/* описание выбранного факультета */
+.house-head { display: flex; align-items: center; gap: 24px; max-width: 800px; margin: 26px auto 0; }
+.house-head img { height: 108px; width: auto; flex: 0 0 auto; filter: drop-shadow(0 3px 5px rgba(0,0,0,.4)); }
+.house-head h2 { margin: 0 0 6px; font: normal clamp(25px, 5cqw, 40px) / 1.05 'Anticva', serif; color: #7c2a24; }
+.house-head p { margin: 0; font: normal 16px / 1.42 'Constantine', serif; color: #4a3b34; }
+.count { margin: 22px 0 14px; text-align: center; font: normal 15px / 1.2 'Anticva', serif; color: #5f5048; }
+
+/* карточки персонажей */
+.people { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 13px; margin: 0; padding: 0; list-style: none; }
+.person { display: flex; flex-direction: column; padding: 12px 15px 11px 18px; position: relative; background: linear-gradient(120deg, rgba(196,188,182,.7), rgba(234,230,225,.85)); border: 1px solid rgba(70,55,48,.32); box-shadow: 0 3px 8px rgba(0,0,0,.18); content-visibility: auto; contain-intrinsic-size: auto 150px; }
+.person::before { content: ""; position: absolute; left: 6px; top: 7px; bottom: 7px; width: 3px; border: solid rgba(80,55,48,.45); border-width: 0 1px; }
+.person header { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.person h3 { margin: 0; font: normal 20px / 1.12 'Anticva', serif; color: #8a2f27; }
+.person .tag { flex: 0 0 auto; font: normal 11.5px / 1 'Constantine', serif; color: #7a6b62; }
+.person > p { margin: 5px 0 10px; font: normal 14.5px / 1.36 'Constantine', serif; color: #4d3d36; }
+.picks { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: auto; }
+.pick { display: inline-flex; align-items: center; gap: 7px; font: normal 13.5px / 1.1 'Anticva', serif; color: #2f2825; }
+.pick img { height: 34px; width: auto; filter: drop-shadow(0 1px 2px rgba(0,0,0,.35)); }
+.pick.teach { flex-basis: 100%; padding-top: 6px; border-top: 1px dashed rgba(80,55,48,.4); color: #5a4138; }
+.pick.teach img { height: 30px; }
+.taken { align-self: flex-start; margin-top: 8px; padding: 3px 9px; border: 1px solid #8a2f27; color: #8a2f27; font: normal 12px / 1.2 'Anticva', serif; transition: background .3s, color .3s; }
+@media (hover: hover) { .taken:hover { background: #8a2f27; color: #fff; } }
+.nobody { margin: 20px 0; text-align: center; font: normal 19px / 1.35 'Anticva', serif; color: #55433b; }
+.advice { margin: 26px auto 0; max-width: 720px; text-align: center; font: normal 14.5px / 1.4 'Constantine', serif; color: #5f5048; }
+
+/* ---- гербы: список по факультетам и профессорам ---- */
+.houses { position: sticky; bottom: 14px; z-index: 21; display: flex; justify-content: center; gap: 14px; width: fit-content; max-width: 100%; margin: 0 auto 14px; padding: 7px 18px; background: rgba(8,5,5,.86); border: 1px solid rgba(160,130,110,.28); border-radius: 30px; }
+.house { flex: 0 0 auto; display: grid; justify-items: center; align-content: center; gap: 4px; min-width: 32px; padding: 0; border: 0; background: none; color: #cfc4bb; font: normal 13px / 1.1 'Anticva', serif; opacity: .82; transition: opacity .3s, transform .3s var(--ease), color .3s; }
+.house img { height: 38px; width: auto; transition: filter .3s; }
+.house span { display: none; }
+.house.all span { display: block; }
+.house.on { opacity: 1; color: #fff; transform: translateY(-2px) scale(1.12); }
+.house.on img { filter: drop-shadow(0 0 7px rgba(255,235,215,.75)); }
+.house.all.on { text-shadow: 0 0 8px rgba(255,255,255,.8); }
+@media (hover: hover) { .house:hover { opacity: 1; } }
+.house:focus-visible { outline: 1px solid #fff; outline-offset: 3px; }
+/* на широком экране гербы стоят столбиком слева */
+.rail { display: contents; }
+@media (min-height: 700px) { @container page (min-width: 1380px) {
+  .rail { display: block; position: absolute; left: 14px; top: 0; bottom: 0; z-index: 19; pointer-events: none; }
+  .houses { pointer-events: auto; flex-direction: column; top: max(100px, calc(50vh - 290px)); bottom: auto; gap: 11px; width: 106px; padding: 14px 4px; border-radius: 12px; background: rgba(8,5,5,.5); }
+  .house span { display: block; font-size: 11px; letter-spacing: -.02em; } .house.on { transform: scale(1.07); }
+  .house.all span { font-size: 15px; }
+} }
+
+/* ==== КОЛОНКИ (как на главной) ==== */
+.fifth-columns {
+  position: relative; width: calc(100% - 120px); max-width: 860px; margin: 24px auto 28px; padding: 20px 30px;
+  display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 60px;
+}
+.column { min-width: 0; text-align: left; }
+.column-title { font-family: "Anticva", serif; font-size: 14px; font-weight: 600; margin: 0 0 14px; color: var(--wine); }
+.fifth-columns ul { list-style: none; padding: 0; margin: 0; }
+.fifth-columns li, .creator-text { font-family: "Anticva", serif; font-size: 12px; color: #f0f0f0; transition: color .3s ease, transform .2s ease; }
+.fifth-columns li { margin-bottom: 5px; }
+.fifth-columns li a { display: block; }
+.fifth-columns li:hover, .creator-text:hover { color: var(--wine); transform: translateX(4px); }
+.help-row { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.coffin-icon { width: 18px; height: 18px; object-fit: contain; flex-shrink: 0; }
+.creator-text { line-height: 1; }
+.group-message-button {
+  display: inline-block; background: var(--wine); color: #fff; font-family: "Anticva", serif; font-size: 12px;
+  padding: 6px 12px; border-radius: 6px; transition: background .3s ease;
+}
+.group-message-button:hover { background: #aa4c4c; }
+
+/* ---- появление при прокрутке ---- */
+.js .reveal { opacity: 0; translate: 0 34px; transition: opacity 1s var(--ease), translate 1.1s var(--ease), filter .4s ease, transform .6s var(--ease); }
+.js .reveal.is-in { opacity: 1; translate: 0 0; }
+
+@container bar (max-width: 1100px) {
+  .header-inner { padding: 0 28px; gap: 36px; }
+  .header-link { font-size: 20px; }
+}
+@container bar (max-width: 900px) {
+  .header-inner { height: 60px; padding: 0 10px; gap: clamp(12px, 5cqw, 36px); justify-content: center; }
+  .site-header.scrolled .header-inner { height: 52px; }
+  .header-link { font-size: clamp(12px, 3.8cqw, 18px); padding: 12px 0; }
+  .header-link::after { bottom: 6px; }
+}
+
+/* ==== ПЛАНШЕТ И ТЕЛЕФОН: колонки ==== */
+@container page (max-width: 760px) {
+  .fifth-columns { column-gap: 12px; width: calc(100% - 20px); padding: 10px 8px; margin: 10px auto 18px; }
+  .column-title { font-size: 11.5px; margin-bottom: 8px; line-height: 1.15; }
+  .fifth-columns li, .creator-text, .group-message-button { font-size: 10px; }
+  .fifth-columns li { margin-bottom: 0; padding: 4px 0; line-height: 1.2; }
+  .fifth-columns li a { margin: -4px 0; padding: 4px 0; }
+  .help-row { gap: 6px; padding: 4px 0; margin-bottom: 6px; }
+  .coffin-icon { width: 15px; height: 15px; }
+  .group-message-button { padding: 6px 10px; border-radius: 5px; }
+}
+
+/* ==== ПЛАНШЕТ И ТЕЛЕФОН ==== */
+@container page (max-width: 900px) {
+  .stage { padding: 88px 12px 26px; }
+  .hello { margin-bottom: 22px; }
+  .sheet-back { inset: 6px -5px -7px 7px; } .sheet-back.two { inset: 0 7px 2px -5px; }
+  .sheet-main::before { inset: 7px; }
+  .book-in { padding: 24px clamp(15px, 4.2cqw, 30px) 28px; }
+  .tools { gap: 10px; } .search { flex-basis: 100%; max-width: none; font-size: 16px; }
+  .game { height: 40px; padding: 0 clamp(11px, 3.6cqw, 17px); font-size: 15px; }
+  .house-head { gap: 15px; margin-top: 20px; align-items: flex-start; } .house-head img { height: 78px; }
+  .house-head p { font-size: 14.5px; }
+  .people { grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 10px; }
+  .houses { bottom: 10px; gap: clamp(5px, 2.1cqw, 14px); padding: 6px clamp(8px, 3cqw, 18px); }
+  .house { min-width: 26px; } .house img { height: clamp(28px, 8.4cqw, 38px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .js .reveal { opacity: 1; translate: none; transition: none; }
+  .dossier.open, .group.open { animation: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- ШАПКА -->
+<header class="site-header">
+  <nav class="header-inner" aria-label="Главное меню">
+    <a class="header-link" href="applicant.html">НАЗАД</a>
+    <a class="header-link" href="https://nracademy.github.io/Villains_Descendants/Дисциплины/lessons.html">ДИСЦИПЛИНЫ</a>
+    <a class="header-link" href="https://nracademy.github.io/Villains_Descendants/Футхилл/Меню/foothill.html">ГОРОД</a>
+    <a class="header-link" href="https://vk.ru/veneno_bianco" target="_blank" rel="noopener">ПОМОЩЬ</a>
+  </nav>
+</header>
+
+<!-- ВЫБОР ОБЩЕЖИТИЯ -->
+<div class="page">
+<main class="menu">
+  <div class="desk" aria-hidden="true"></div>
+  <div class="stage">
+    <div class="hello">
+      <h1>Выбор общежития</h1>
+      <svg viewBox="0 0 1004 90" aria-hidden="true">
+        <defs><linearGradient id="ln"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".12" stop-color="#fff" stop-opacity=".6"/><stop offset=".5" stop-color="#fff"/><stop offset=".88" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+        <rect y="43.6" width="1004" height="2.8" fill="url(#ln)"/>
+        <path d="M502 2C504 32 512 42 540 45 512 48 504 58 502 88 500 58 492 48 464 45 492 42 500 32 502 2Z" fill="#fff"/>
+      </svg>
+      <p>Не знаешь, куда распределить персонажа? Здесь собран взгляд администрации: одно или два подходящих общежития, а кому-то пойдёт и кафедра преподавателя.</p>
+    </div>
+    <div class="book">
+      <div class="sheet-back"></div><div class="sheet-back two"></div><div class="sheet-main"></div>
+      <div class="book-in" id="book">
+        <div class="tools">
+          <input class="search" id="search" type="search" placeholder="Найти персонажа" aria-label="Найти персонажа" autocomplete="off">
+          <div class="games" id="games" role="group" aria-label="Игра"></div>
+        </div>
+        <div class="house-head" id="head" hidden><img id="headCrest" alt=""><div><h2 id="headName"></h2><p id="headText"></p></div></div>
+        <p class="count" id="count" aria-live="polite"></p>
+        <ul class="people" id="people"></ul>
+        <p class="nobody" id="nobody" hidden>Никого не нашлось. Попробуй изменить имя или сбросить герб</p>
+        <p class="advice">Это совет, а не правило: если история вашего персонажа ведёт в другое общежитие, выбирайте его.</p>
+      </div>
+    </div>
+  </div>
+  <div class="rail"><nav class="houses" id="houses" aria-label="Общежития и преподаватели"></nav></div>
+</main>
+
+<!-- КОЛОНКИ -->
+<footer class="fifth-columns">
+  <div class="column">
+    <h3 class="column-title">Игровой процесс</h3>
+    <ul>
+      <li><a href="https://vk.com/topic-237442725_60326795" target="_blank" rel="noopener">Список персонажей</a></li>
+      <li><a href="https://vk.com/topic-237442725_60329212" target="_blank" rel="noopener">Бронирование и рерол</a></li>
+      <li><a href="https://vk.com/topic-237442725_62100658" target="_blank" rel="noopener">Анкеты персонажей</a></li>
+      <li><a href="https://vk.com/topic-237442725_62106785" target="_blank" rel="noopener">Отпуск</a></li>
+      <li><a href="https://vk.com/topic-237442725_62108052" target="_blank" rel="noopener">Регистрация веток</a></li>
+    </ul>
+  </div>
+
+  <div class="column">
+    <h3 class="column-title">Обучение</h3>
+    <ul>
+      <li><a href="Дисциплины/lessons.html">Система обучения</a></li>
+      <li><a href="Дисциплины/lessons.html">Дисциплины</a></li>
+      <li><a href="index.html#faculties">Факультеты</a></li>
+      <li>Клубы</li>
+      <li>Фамильяры</li>
+      <li>MAGICAM</li>
+    </ul>
+  </div>
+
+  <div class="column">
+    <h3 class="column-title">Нужна помощь?</h3>
+    <a href="https://vk.com/veneno_bianco" target="_blank" rel="noopener" class="help-row">
+      <img src="Главная/5 финал/гроб 1.png" alt="" class="coffin-icon">
+      <span class="creator-text">Создатель</span>
+    </a>
+    <a class="group-message-button" href="https://vk.com/im/convo/-237442725?entrypoint=unknown" target="_blank" rel="noopener">ЛС группы</a>
+  </div>
+</footer>
+</div>
+
+<script>
+// =====================================================================
+// СОВЕТЫ АДМИНИСТРАЦИИ. Одна строка — один персонаж:
+//   ["Имя", "Genshin" или "HSR", "общежития", "дисциплина или пусто", "Пояснение", неигровой 1/0, роль занята 1/0]
+// Общежития — одна или две буквы, первым идёт самое подходящее:
+//   Х — Хартслабьюл, С — Саванакло, О — Октавинель, К — Скарабия,
+//   П — Помфиор, И — Игнихайд, Д — Диасомния
+// Порядок строк не важен: страница сама расставит всех по алфавиту.
+// =====================================================================
+const PEOPLE = [
+  ["Альбедо", "Genshin", "ПИ", "Трансфигурация", "Художник и исследователь: красота для него неотделима от науки.", 0, 1],
+  ["Аль-Хайтам", "Genshin", "КИ", "История магии", "Холодный расчёт, личный комфорт и ум, который не тратится впустую.", 0, 0],
+  ["Алёша", "Genshin", "СД", "", "Прославленный охотник тундры: сила, выдержка и верность напарнику.", 0, 0],
+  ["Анастасия (Царица)", "Genshin", "ДП", "История магии", "Царственная, холодная и могущественная — рождена для трона среди терний.", 0, 1],
+  ["Арлекино", "Genshin", "ХД", "ЗОТИ", "Её Дом живёт по строгим правилам, и нарушать их никто не решается.", 0, 0],
+  ["Аяка", "Genshin", "ХП", "Искусство", "Безупречные манеры и ежедневный труд над собой.", 0, 0],
+  ["Аято", "Genshin", "ОХ", "", "Вежливая улыбка, за которой уже просчитана вся партия.", 0, 0],
+  ["Бай Чжу", "Genshin", "ОП", "Зельеварение", "Целитель, у которого за каждую помощь есть своя цена.", 0, 0],
+  ["Барбара", "Genshin", "ОП", "", "Искренне хочет помогать и на сцене, и в лазарете.", 0, 0],
+  ["Беннет", "Genshin", "СК", "", "Сколько бы ни падал, встаёт и идёт дальше.", 0, 0],
+  ["Бэй Доу", "Genshin", "СК", "Полёт", "Капитан, за которым команда пойдёт в любой шторм.", 0, 0],
+  ["Валерий", "Genshin", "ХС", "", "Командир особого батальона: дисциплина, охрана и порядок.", 0, 0],
+  ["Варка", "Genshin", "СД", "Полёт", "Весёлый великий магистр, которого уважают за силу.", 0, 0],
+  ["Вареса", "Genshin", "СК", "", "Невероятная сила, добрый нрав и ещё более невероятный аппетит.", 0, 0],
+  ["Венти", "Genshin", "КД", "Искусство", "Беззаботный бард, который знает куда больше, чем говорит.", 0, 0],
+  ["Весна", "Genshin", "ХД", "", "Весёлая фея с понятием о чести, даже если правила немного мешают.", 0, 1],
+  ["Водяница", "Genshin", "ОП", "Искусство", "Чарующий голос, перед которым трудно устоять, и морская душа.", 0, 0],
+  ["Гань Юй", "Genshin", "ХД", "", "Трудится без отдыха и помнит каждый пункт договора.", 0, 0],
+  ["Горо", "Genshin", "СХ", "", "Генерал, который ставит стаю выше себя.", 0, 0],
+  ["Далия", "Genshin", "ОК", "", "Обаятельный дьякон, умеющий слушать и вовремя промолчать.", 0, 0],
+  ["Даника", "Genshin", "ХД", "", "Глава прислуги при троне: порядок, верность и внимание к мелочам.", 0, 0],
+  ["Джинн", "Genshin", "ХД", "", "Действующий магистр: ответственность, порядок и вечная нехватка сна.", 0, 0],
+  ["Дилюк", "Genshin", "ДС", "ЗОТИ", "Благородство, сдержанность и ночные битвы, о которых не рассказывают.", 0, 0],
+  ["Дурин", "Genshin", "ДИ", "", "Созданный магией дракон, который учится жить среди людей.", 0, 0],
+  ["Дэхья", "Genshin", "СК", "", "Наёмница с горячим сердцем и твёрдым словом.", 0, 0],
+  ["Е Лань", "Genshin", "ОК", "", "Собирает тайны и всегда знает, кому их предложить.", 0, 0],
+  ["Ёимия", "Genshin", "КС", "", "Мастер фейерверков: праздник, искры и открытая душа.", 0, 0],
+  ["Иллуги", "Genshin", "ДХ", "", "Ответственный командир, который бережёт каждого из своих.", 0, 1],
+  ["Инеффа", "Genshin", "ИХ", "", "Боевая горничная-автомат: техника и безупречный быт.", 0, 0],
+  ["Итто", "Genshin", "СК", "", "Громкий, упрямый и по-настоящему преданный своей банде.", 0, 0],
+  ["Итэр", "Genshin", "СД", "", "Путь через весь мир требует силы, упорства и сердца.", 0, 0],
+  ["Ифа", "Genshin", "СО", "Магические существа", "Ветеринар завров: к любому зверю найдёт подход.", 0, 0],
+  ["Кавех", "Genshin", "ПК", "Искусство", "Архитектор, который никогда не поступится красотой.", 0, 0],
+  ["Кадзуха", "Genshin", "КП", "Искусство", "Странствующий поэт: слушает ветер и не спешит с выводами.", 0, 0],
+  ["Кандакия", "Genshin", "ХС", "", "Страж деревни: терпеливый щит и строгие законы.", 0, 0],
+  ["Ка Мин", "Genshin", "СК", "", "Танцор львиного танца, который добивается своего трудом.", 0, 0],
+  ["Кинич", "Genshin", "СО", "", "Выживает сам, а за любую услугу называет честную цену.", 0, 0],
+  ["Кирара", "Genshin", "ХК", "", "Лучший курьер: бодрая, исполнительная и дружелюбная.", 0, 0],
+  ["Клоринда", "Genshin", "ХД", "ЗОТИ", "Дуэлянтка суда: точность, честь и ни одного лишнего слова.", 0, 0],
+  ["Кокоми", "Genshin", "КО", "", "Стратег, у которой есть план на каждый случай, и всё это под водой.", 0, 0],
+  ["Коллеи", "Genshin", "КД", "", "Упорно учится и побеждает собственное прошлое.", 0, 0],
+  ["Коломбина", "Genshin", "ДО", "Искусство", "Тихая лунная богиня, сила которой пугает сильнее слов.", 0, 0],
+  ["Кэ Цин", "Genshin", "ХИ", "", "Работает за троих и доверяет только результату.", 0, 0],
+  ["Кэйа", "Genshin", "ОК", "", "Очаровательный собеседник, выведывающий тайны за бокалом.", 0, 0],
+  ["Лайла", "Genshin", "ИД", "", "Засыпает над расчётами звёзд, но диплом всё равно допишет.", 0, 0],
+  ["Лань Янь", "Genshin", "ПК", "Искусство", "Скромная мастерица с тонкими руками и мудрым взглядом.", 0, 0],
+  ["Лаума", "Genshin", "ДО", "Магические существа", "Добрая наставница, которой доверяют даже дикие звери.", 0, 0],
+  ["Лиза", "Genshin", "ИД", "Зельеварение", "Одарённая волшебница, которой просто лень это показывать.", 0, 0],
+  ["Линетт", "Genshin", "ОК", "", "Немногословная ассистентка, которая замечает всё.", 0, 0],
+  ["Лини", "Genshin", "ОП", "Искусство", "Фокусник: обаяние, ловкость рук и тайна в рукаве.", 0, 0],
+  ["Линнея", "Genshin", "КИ", "Магические существа", "Натуралистка, изучающая всё живое с горящими глазами.", 0, 0],
+  ["Лоэн", "Genshin", "ПС", "", "Кукольное лицо и жажда битвы.", 0, 1],
+  ["Люмин", "Genshin", "ДС", "", "Не отступит, пока не найдёт того, кого ищет.", 0, 0],
+  ["Мавуика", "Genshin", "СХ", "Полёт", "Вождь, которая сама идёт в бой первой.", 0, 0],
+  ["Мидзуки", "Genshin", "ОК", "Зельеварение", "Психолог, исцеляющая кошмары с мягкой улыбкой.", 0, 0],
+  ["Мика", "Genshin", "КХ", "", "Застенчивый картограф, аккуратный до последней линии.", 0, 0],
+  ["Митя", "Genshin", "ИК", "", "Гений энергетики, который не умолкает ни на минуту.", 0, 1],
+  ["Мона", "Genshin", "КИ", "Нумерология", "Гордая звездочётка, для которой знания важнее денег.", 0, 0],
+  ["Муалани", "Genshin", "СО", "", "Лучшая подруга волн: спорт, солнце и добрые советы.", 0, 0],
+  ["Навия", "Genshin", "ПО", "", "Элегантный лидер, который никогда не бросит своих.", 0, 0],
+  ["Нефер", "Genshin", "ОК", "", "Хозяйка чужих секретов: просчитывает на много ходов вперёд.", 0, 0],
+  ["Нёвиллет", "Genshin", "ДХ", "История магии", "Верховный судья и дракон: закон, достоинство и древняя сила.", 0, 0],
+  ["Николь", "Genshin", "ДК", "Заклинания", "Безмолвный ангел из круга ведьм с древними знаниями.", 0, 0],
+  ["Нилу", "Genshin", "ПК", "Искусство", "Танцовщица, чей труд выглядит как лёгкость.", 0, 0],
+  ["Нин Гуан", "Genshin", "ОП", "Нумерология", "Разбогатела своим умом и умеет подать себя.", 0, 0],
+  ["Ноэлль", "Genshin", "ХС", "", "Готова помочь каждому и тренируется ради мечты.", 0, 0],
+  ["Одетта", "Genshin", "ПД", "Искусство", "Прима-балерина: холодная грация и безупречная точность.", 0, 0],
+  ["Оророн", "Genshin", "КД", "Травология", "Чудак с грядками, тонко чувствующий духов.", 0, 0],
+  ["Райдэн", "Genshin", "ДХ", "", "Вечность, долг и меч: владычица грозы.", 0, 0],
+  ["Ризли", "Genshin", "ХО", "", "Начальник крепости, где порядок держится на уважении.", 0, 0],
+  ["Розария", "Genshin", "ПС", "", "Мрачная сестра, которая работает по ночам и не терпит лжи.", 0, 0],
+  ["Рэйзор", "Genshin", "СД", "", "Мальчик, воспитанный волками: стая для него семья.", 0, 0],
+  ["Сайно", "Genshin", "ХС", "ЗОТИ", "Судья, от которого не скрыться, с очень плохими шутками.", 0, 0],
+  ["Сандроне", "Genshin", "ИП", "", "Инженер и леди, не признающая чужой глупости.", 0, 1],
+  ["Сара", "Genshin", "ХД", "", "Преданный генерал, не знающий слова «нельзя».", 0, 0],
+  ["Сахароза", "Genshin", "ИК", "Зельеварение", "Тихая экспериментаторша с бесконечными «а что, если?».", 0, 0],
+  ["Сетос", "Genshin", "КС", "", "Обаятельный лидер храма, взвешивающий каждое решение.", 0, 0],
+  ["Синобу", "Genshin", "ХК", "", "Знает все законы и вытаскивает друзей из любых бед.", 0, 0],
+  ["Син Цю", "Genshin", "ОП", "", "Воспитанный книжник и тайный любитель розыгрышей.", 0, 0],
+  ["Синь Янь", "Genshin", "СП", "Искусство", "Рок-звезда, которая не боится чужих взглядов.", 0, 0],
+  ["Скарамучча (Странник)", "Genshin", "ПД", "", "Гордость, острый язык и красота с ядом.", 0, 1],
+  ["Скирк", "Genshin", "ДС", "ЗОТИ", "Мечница с далёких звёзд, признающая только силу.", 0, 0],
+  ["Сян Лин", "Genshin", "КС", "", "Неутомимая повариха, готовая приготовить что угодно.", 0, 0],
+  ["Сянь Юнь", "Genshin", "ИД", "Трансфигурация", "Адепт-изобретатель, гордая своими механизмами.", 0, 0],
+  ["Сяо", "Genshin", "ДС", "ЗОТИ", "Одинокий страж, веками сражающийся с тьмой.", 0, 0],
+  ["Тарталья", "Genshin", "СО", "", "Живёт ради битвы и заботится о младших.", 0, 1],
+  ["Тигнари", "Genshin", "КС", "Травология", "Лесной страж: знает каждый гриб и терпеливо учит.", 0, 0],
+  ["Тиори", "Genshin", "ПК", "Искусство", "Модельер с безупречным вкусом и без лишней вежливости.", 0, 0],
+  ["Тома", "Genshin", "ХО", "", "Домоправитель, умеющий подружиться с кем угодно.", 0, 0],
+  ["Фарузан", "Genshin", "ИК", "История магии", "Ей больше ста лет, и к старшим она требует уважения.", 0, 0],
+  ["Фишль", "Genshin", "ДИ", "", "Принцесса Осуждения с собственным вороном и целым миром фантазий.", 0, 0],
+  ["Флинс", "Genshin", "ДП", "", "Хранитель маяка: старомодный джентльмен с тайной.", 0, 0],
+  ["Фремине", "Genshin", "ИО", "", "Тихий ныряльщик и механик, которому хорошо под водой.", 0, 0],
+  ["Фурина", "Genshin", "ХП", "Искусство", "Королева сцены, играющая роль до последнего занавеса.", 0, 1],
+  ["Ху Тао", "Genshin", "ОК", "", "Предприимчивая хозяйка похоронного бюро с особым юмором.", 0, 0],
+  ["Хэйдзо", "Genshin", "КХ", "", "Сыщик, которому хватает одной догадки.", 0, 0],
+  ["Цзы Бай", "Genshin", "ДК", "История магии", "Древняя небесная посланница, вернувшая себе целую душу.", 0, 0],
+  ["Часка", "Genshin", "СД", "Полёт", "Миротворец, которая не слезает с оружия даже в воздухе.", 0, 0],
+  ["Чжун Ли", "Genshin", "ДХ", "Заклинания", "Знаток договоров, традиций и хорошего чая.", 0, 1],
+  ["Чун Юнь", "Genshin", "КД", "ЗОТИ", "Экзорцист, вечно следящий за собственной температурой.", 0, 0],
+  ["Шарлотта", "Genshin", "КО", "", "Репортёр: правда должна быть напечатана.", 0, 0],
+  ["Шеврёз", "Genshin", "ХС", "", "Капитан патруля, строгая ко всем нарушителям.", 0, 0],
+  ["Шилонен", "Genshin", "ИК", "", "Гениальный кузнец, которая ценит дневной сон.", 0, 0],
+  ["Шэнь Хэ", "Genshin", "ДС", "", "Отстранённая воспитанница адептов с огромной силой.", 0, 0],
+  ["Ситлали", "Genshin", "ДК", "Заклинания", "Прославленная шаманка, которой лень выходить из дома.", 0, 0],
+  ["Элой", "Genshin", "СИ", "", "Охотница на машины, полагается только на себя.", 0, 0],
+  ["Эмбер", "Genshin", "СХ", "Полёт", "Чемпионка по полётам, всегда готовая научить.", 0, 0],
+  ["Эмилия", "Genshin", "ПИ", "Зельеварение", "Парфюмер, для которой нет неважных запахов.", 0, 0],
+  ["Эола", "Genshin", "ПД", "", "Аристократка, которая доказала свою честь делом.", 0, 0],
+  ["Эскофье", "Genshin", "ПХ", "Зельеварение", "Шеф-повар: рецепт соблюдается до грамма.", 0, 0],
+  ["Юнь Цзинь", "Genshin", "ПХ", "Искусство", "Звезда оперы: традиция, осанка и работа над собой.", 0, 0],
+  ["Ягода", "Genshin", "ОК", "", "Охотница за наградами, всегда ищущая выгодное дельце.", 0, 0],
+  ["Янь Фэй", "Genshin", "ХО", "", "Юрист, знающий каждую статью наизусть.", 0, 0],
+  ["Яэ Мико", "Genshin", "ОП", "Искусство", "Хитрая лиса, которая любит истории и чужое смущение.", 0, 0],
+  ["Алиса", "Genshin", "КД", "Заклинания", "Великая ведьма, у которой любое путешествие заканчивается взрывом.", 1, 0],
+  ["Андерсдоттер", "Genshin", "КП", "Искусство", "Сказочница из круга ведьм, чьи истории оживают.", 1, 0],
+  ["Барбелот", "Genshin", "ДИ", "Нумерология", "Требовательная предсказательница, учившая саму Мону.", 1, 0],
+  ["Дайнслейф", "Genshin", "ДХ", "История магии", "Проклятый рыцарь, хранящий память о павшем королевстве.", 1, 0],
+  ["Дотторе", "Genshin", "ИП", "", "Учёный, для которого не существует запретов.", 1, 1],
+  ["Капитано", "Genshin", "ДС", "ЗОТИ", "Воин чести, которого уважают даже враги.", 1, 1],
+  ["Панталоне", "Genshin", "ПО", "Нумерология", "Банкир, знающий цену всему на свете.", 1, 1],
+  ["Пин Мо", "Genshin", "ДП", "Травология", "Мудрая адептка, выбравшая жизнь среди людей.", 1, 0],
+  ["Пульчинелла", "Genshin", "ОХ", "История магии", "Старый политик, без которого не решается ни одно дело.", 1, 0],
+  ["Пьеро", "Genshin", "ДК", "История магии", "Придворный маг павшей страны, ведущий свою долгую игру.", 1, 0],
+  ["Рейндоттир", "Genshin", "ИД", "Трансфигурация", "Алхимик, создающая жизнь и не признающая границ.", 1, 0],
+  ["Рерир", "Genshin", "ДС", "ЗОТИ", "Падший хранитель, ставший повелителем Дикой Охоты.", 1, 0],
+  ["Синьора", "Genshin", "ПД", "", "Ослепительная, гордая и беспощадная к тем, кто ниже.", 1, 0],
+  ["Хрофтатюр", "Genshin", "КД", "Нумерология", "Тот, кого прозвали Мудрым: видит дальше остальных.", 1, 0],
+  ["Авантюрин", "HSR", "ОК", "", "Игрок, который ставит всё и улыбается.", 0, 0],
+  ["Аглая", "HSR", "ПХ", "Искусство", "Золотая ткачиха: изящество и железный контроль.", 0, 0],
+  ["Анакса", "HSR", "КИ", "Трансфигурация", "Учёный-еретик, готовый поспорить с богами.", 0, 0],
+  ["Аргенти", "HSR", "ПД", "Искусство", "Рыцарь Красоты — и этим всё сказано.", 0, 0],
+  ["Арлан", "HSR", "СХ", "", "Молчаливый страж, не жалеющий себя ради долга.", 0, 0],
+  ["Арчер", "HSR", "СИ", "", "Язвительный стрелок, который всё-таки спасёт.", 0, 0],
+  ["Аста", "HSR", "ОИ", "Нумерология", "Щедрая начальница, влюблённая в звёзды.", 0, 0],
+  ["Астра Яо", "HSR", "ПО", "Искусство", "Певица, ради которой гаснет свет в зале.", 0, 0],
+  ["Аха", "HSR", "ОК", "", "Радость, маски и хаос: правила тут не помогут.", 0, 0],
+  ["Ахерон", "HSR", "ДС", "", "Молчаливая странница, чей меч рассекает саму пустоту.", 0, 0],
+  ["Блэйд", "HSR", "ДС", "", "Бессмертный мечник, которому нечего терять.", 0, 0],
+  ["Броня", "HSR", "ХД", "", "Лидер, для которой долг важнее собственных желаний.", 0, 0],
+  ["Бутхилл", "HSR", "СИ", "", "Ковбой-киборг с добрым сердцем и крепким словцом.", 0, 0],
+  ["Великая Герта", "HSR", "ИК", "Нумерология", "Гений, которому скучно со всеми остальными.", 0, 0],
+  ["Вельт", "HSR", "ДХ", "История магии", "Мудрый наставник, видевший не один мир.", 0, 0],
+  ["Воскресенье", "HSR", "ХП", "", "Стремится к идеальному порядку, чего бы это ни стоило.", 0, 0],
+  ["Галлахер", "HSR", "ОС", "Зельеварение", "Уставший охранник, лучший по коктейлям.", 0, 0],
+  ["Георгина", "HSR", "ПО", "", "Вспыхнувший цветок: опасная красота и чужие тайны.", 0, 0],
+  ["Гепард", "HSR", "ХС", "", "Непробиваемый щит города и образец дисциплины.", 0, 0],
+  ["Гиацина", "HSR", "ОК", "Зельеварение", "Добрый врач, в чьём дворе лечат и тела, и души.", 0, 0],
+  ["Гильгамеш", "HSR", "СД", "", "Царь, который считает своим всё вокруг.", 0, 0],
+  ["Гисиленса", "HSR", "ОП", "Искусство", "Дочь моря: музыка, волны и блеск клинка.", 0, 0],
+  ["Гуйнайфэнь", "HSR", "СП", "", "Уличная артистка, которая ради трюка прыгнет в огонь.", 0, 0],
+  ["Дань Хэн", "HSR", "КД", "История магии", "Сдержанный хранитель архива с драконьим прошлым.", 0, 0],
+  ["Доктор Рацио", "HSR", "ИК", "Нумерология", "Лечит мир от невежества, экзамены соответствующие.", 0, 0],
+  ["Жемчуг", "HSR", "ИП", "Искусство", "Искусственный разум, который ищет совершенную красоту.", 0, 0],
+  ["Жуань Мэй", "HSR", "ИП", "Зельеварение", "Утончённая исследовательница тайн самой жизни.", 0, 0],
+  ["Зарянка", "HSR", "ПО", "Искусство", "Певица, чей голос дарит людям надежду.", 0, 0],
+  ["Зеле", "HSR", "СД", "", "Дитя подземелья: быстрая, резкая и справедливая.", 0, 0],
+  ["Искорка", "HSR", "ОК", "", "Мастер масок: угадай, где здесь правда.", 0, 0],
+  ["Искра", "HSR", "ПО", "", "Звезда эфира, которой нужна вся ваша любовь.", 0, 0],
+  ["Кастория", "HSR", "ДП", "", "Нежная душа, вынужденная сторониться чужих прикосновений.", 0, 0],
+  ["Кафка", "HSR", "ОП", "", "Элегантная охотница, чьего голоса невозможно ослушаться.", 0, 0],
+  ["Келус", "HSR", "СИ", "", "Готов на любую авантюру, особенно рядом с мусорным баком.", 0, 0],
+  ["Керидра", "HSR", "ХД", "История магии", "Императрица-шахматистка: мир — это доска, а закон — она.", 0, 0],
+  ["Кирена", "HSR", "ДП", "", "Мечтательница, собирающая воспоминания в одну историю.", 0, 0],
+  ["Линша", "HSR", "ОП", "Зельеварение", "Целительница и знаток ароматов с непростой политикой.", 0, 0],
+  ["Лоча", "HSR", "ОК", "Травология", "Обходительный торговец с очень странным грузом.", 0, 0],
+  ["Лука", "HSR", "СИ", "", "Боец с механической рукой и добрейшим сердцем.", 0, 0],
+  ["Март 7", "HSR", "ПК", "", "Фотограф и модница, которая не умеет унывать.", 0, 0],
+  ["Мидей", "HSR", "СД", "", "Непобедимый принц воинов, который неплохо готовит.", 0, 0],
+  ["Миша", "HSR", "ИХ", "", "Трудолюбивый посыльный, который чинит всё подряд.", 0, 0],
+  ["Моцзэ", "HSR", "ХК", "", "Телохранитель-тень и большой любитель чистоты.", 0, 0],
+  ["Наташа", "HSR", "ОК", "Зельеварение", "Врач подполья: мягкий голос и крепкие нервы.", 0, 0],
+  ["Пела", "HSR", "ИХ", "", "Офицер разведки: очки, архивы и точные данные.", 0, 0],
+  ["Раппа", "HSR", "СК", "", "Ниндзя с горящим сердцем и собственным кодексом.", 0, 0],
+  ["Рин Тосака", "HSR", "ХП", "Заклинания", "Отличница и волшебница с дорогой страстью к камням.", 0, 0],
+  ["Сампо", "HSR", "ОК", "", "Продаст что угодно и исчезнет до проверки.", 0, 0],
+  ["Светлячок", "HSR", "СД", "", "Хрупкая с виду, но борется за каждый день жизни.", 0, 0],
+  ["Сервал", "HSR", "ИС", "Искусство", "Инженер днём, рок-звезда вечером.", 0, 0],
+  ["Серебряный Волк", "HSR", "ИК", "", "Хакер, для которой жизнь — это игра.", 0, 0],
+  ["Стелла", "HSR", "СИ", "", "Любопытная и непредсказуемая хозяйка галактической биты.", 0, 0],
+  ["Сушан", "HSR", "СК", "", "Рвётся в бой раньше, чем дослушает приказ.", 0, 0],
+  ["Сэйбер", "HSR", "ХД", "", "Королева рыцарей: честь, долг и хороший обед.", 0, 0],
+  ["Сюэи", "HSR", "ХИ", "", "Судья в теле куклы: приговор исполняется точно.", 0, 0],
+  ["Темень", "HSR", "ДП", "", "Загадочная хранительница памяти, оберегающая из тени.", 0, 0],
+  ["Тинъюнь (Фуга)", "HSR", "ОП", "", "Лисица-дипломат, способная заговорить любого.", 0, 0],
+  ["Топаз", "HSR", "ОИ", "Нумерология", "Всегда закрывает сделку, а рядом верный Счетовод.", 0, 0],
+  ["Фаенон", "HSR", "СД", "", "Герой, который берёт чужую ношу на свои плечи.", 0, 0],
+  ["Фэйсяо", "HSR", "СД", "Полёт", "Стремительный генерал, не знающий поражений.", 0, 0],
+  ["Ханья", "HSR", "ХИ", "", "Дочь правосудия, у которой список дел бесконечен.", 0, 0],
+  ["Химеко", "HSR", "ИП", "Полёт", "Штурман и инженер, чей кофе страшнее битвы.", 0, 0],
+  ["Цзин Юань", "HSR", "КХ", "История магии", "Генерал, который дремлет, пока враг попадает в ловушку.", 0, 0],
+  ["Цзинлю", "HSR", "ДС", "ЗОТИ", "Легендарная мечница, холодная, как лунный свет.", 0, 0],
+  ["Цзяоцю", "HSR", "ОП", "Зельеварение", "Целитель-повар: лекарство острое, улыбка хитрая.", 0, 0],
+  ["Цинцюэ", "HSR", "КИ", "", "Гений безделья: сделает всё, лишь бы успеть на партию.", 0, 0],
+  ["Цифер", "HSR", "ОС", "", "Быстрейшая воровка, врёт так, что сама верит.", 0, 0],
+  ["Чёрный Лебедь", "HSR", "ДО", "Нумерология", "Гадалка, которая коллекционирует чужие воспоминания.", 0, 0],
+  ["Эванесса", "HSR", "ДП", "", "Таинственная гостья лунного сезона, решающая, кто прав.", 0, 0],
+  ["Эллен", "HSR", "СО", "", "Сонная акула: будить на свой страх и риск.", 0, 0],
+  ["Эшвейл", "HSR", "КИ", "", "Детектив, который полагается на чутьё и не ошибается.", 0, 0],
+  ["Юйкун", "HSR", "ХС", "Полёт", "Бывший пилот и строгий руководитель воздушного флота.", 0, 0],
+  ["Яньцин", "HSR", "СХ", "", "Юный мастер меча, который мечтает стать лучшим.", 0, 0],
+  ["Яо Гуан", "HSR", "КД", "Нумерология", "Провидица, рискнувшая поспорить с судьбой.", 0, 0],
+  ["Яшма", "HSR", "ОП", "", "Выполнит любое желание, если назовёте цену.", 0, 0],
+];
+
+const HOUSES = {
+  'Х': ['Хартслабьюл', 'Для тех, кто живёт по правилам и отвечает за свои слова. Здесь ценят дисциплину, порядок и ответственность.'],
+  'С': ['Саванакло', 'Для сильных, выносливых и упрямых. Здесь уважают тех, кто добивается своего и стоит за команду.'],
+  'О': ['Октавинель', 'Для обаятельных, предприимчивых и находчивых. Здесь умеют договариваться, помогать и ничего не делать даром.'],
+  'К': ['Скарабия', 'Для вдумчивых и дальновидных. Здесь сначала продумывают план, а уже потом делают ход.'],
+  'П': ['Помфиор', 'Для тех, кто трудится над собой каждый день. Здесь ценят красоту, мастерство и безупречную подачу.'],
+  'И': ['Игнихайд', 'Для исследователей, изобретателей и одиночек. Здесь важны упорство, точный ум и любовь к технике.'],
+  'Д': ['Диасомния', 'Для благородных, сдержанных и одарённых в магии. Здесь чтят достоинство, верность и древние тайны.'],
+  'teach': ['Преподаватели', 'Персонажи, которым подойдёт не только общежитие, но и кафедра. Рядом указана дисциплина, которую они могли бы вести.']
+};
+
+(() => {
+  const $ = id => document.getElementById(id);
+  const make = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+  const crest = k => 'Роли/гербы/' + (k === 'teach' ? 'профессор' : HOUSES[k][0]) + '.png';
+  const plain = s => s.toLowerCase().replace(/ё/g, 'е').replace(/[^а-яa-z0-9 ]/g, '').trim();
+  let house = null, game = null;
+
+  const pick = (k, text) => {
+    const p = make('span', 'pick' + (k === 'teach' ? ' teach' : '')), im = new Image();
+    im.src = crest(k); im.alt = ''; p.append(im, text);
+    return p;
+  };
+  const people = [...PEOPLE].sort((a, b) => a[0].localeCompare(b[0], 'ru')).map(([name, from, halls, subject, why, npc, taken]) => {
+    const li = make('li', 'person'), top = make('header'), picks = make('div', 'picks');
+    top.append(make('h3', '', name), make('span', 'tag', from + (npc ? ', неигровой' : '')));
+    [...halls].forEach(k => picks.appendChild(pick(k, HOUSES[k][0])));
+    if (subject) picks.appendChild(pick('teach', 'Преподаватель: ' + subject));
+    li.append(top, make('p', '', why), picks);
+    if (taken) { const a = make('a', 'taken', 'Роль занята'); a.href = 'occupied-roles.html'; li.appendChild(a); }
+    $('people').appendChild(li);
+    return { li, key: plain(name), from, halls, subject };
+  });
+
+  const tabs = [null, 'teach', ...'ХСОКПИД'].map(k => {
+    const b = make('button', 'house' + (k ? '' : ' all')); b.type = 'button'; b.title = k ? HOUSES[k][0] : 'Все персонажи';
+    if (k) { const im = new Image(); im.src = crest(k); im.alt = HOUSES[k][0]; b.appendChild(im); }
+    b.appendChild(make('span', '', k ? HOUSES[k][0] : 'Все'));
+    b.addEventListener('click', () => { house = k; update(); toTop(); });
+    $('houses').appendChild(b);
+    return [k, b];
+  });
+  const games = [[null, 'Все игры'], ['Genshin', 'Genshin'], ['HSR', 'HSR']].map(([k, text]) => {
+    const b = make('button', 'game', text); b.type = 'button';
+    b.addEventListener('click', () => { game = k; update(); });
+    $('games').appendChild(b);
+    return [k, b];
+  });
+  $('search').addEventListener('input', update);
+
+  const word = n => { const a = n % 10, b = n % 100; return a === 1 && b !== 11 ? 'персонаж' : a > 1 && a < 5 && (b < 12 || b > 14) ? 'персонажа' : 'персонажей'; };
+  function toTop() {
+    const y = $('book').getBoundingClientRect().top + scrollY - 95;
+    if (scrollY > y) scrollTo({ top: y, behavior: 'smooth' });
+  }
+  function update() {
+    const q = plain($('search').value);
+    let n = 0;
+    people.forEach(p => {
+      const ok = (!q || p.key.includes(q)) && (!game || p.from === game) && (!house || (house === 'teach' ? !!p.subject : p.halls.includes(house)));
+      p.li.hidden = !ok; if (ok) n++;
+    });
+    for (const [k, b] of [...tabs]) { b.classList.toggle('on', k === house); b.setAttribute('aria-pressed', k === house); }
+    for (const [k, b] of games) { b.classList.toggle('on', k === game); b.setAttribute('aria-pressed', k === game); }
+    $('head').hidden = !house;
+    if (house) { $('headCrest').src = crest(house); $('headName').textContent = HOUSES[house][0]; $('headText').textContent = HOUSES[house][1]; }
+    $('count').textContent = n ? n + ' ' + word(n) : '';
+    $('nobody').hidden = n > 0;
+  }
+  update();
+})();
+
+// ===== Курсор-перо и лепестки (как на странице «Тематические игры») =====
+(() => {
+  const DIR = "Главная/курсор/";
+  const TIP_X = 0, TIP_Y = 0;            // точка нажатия — верхний левый угол курсора
+  const fine = matchMedia("(hover:hover) and (pointer:fine)").matches;
+
+  const cur = document.createElement("img");
+  cur.src = DIR + "custom-cursor.png"; cur.id = "cursor"; cur.alt = "";
+  document.body.appendChild(cur);
+  const cv = document.createElement("canvas"); cv.id = "petals";
+  document.body.appendChild(cv);
+
+  let mx = -100, my = -100;
+  addEventListener("pointermove", e => {
+    mx = e.clientX; my = e.clientY;
+    if (e.pointerType === "mouse" && fine) {
+      document.documentElement.classList.add("cursor-on");
+      cur.style.transform = `translate(${mx - TIP_X}px,${my - TIP_Y}px)`;
+    }
+  }, { passive: true });
+  document.addEventListener("mouseleave", () => document.documentElement.classList.remove("cursor-on"));
+
+  const PETALS = [1, 2, 3, 4, 5].map(i => { const im = new Image(); im.src = DIR + "petal" + i + ".png"; return im; });
+  const cx = cv.getContext("2d");
+  const reduce = matchMedia("(prefers-reduced-motion:reduce)").matches;
+  let W = 0, H = 0, DPR = 1;
+  function size() { DPR = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; }
+  size(); addEventListener("resize", size);
+
+  const parts = [], MAX = 260;
+  let down = false, px = 0, py = 0, acc = 0, running = false, last = 0, held = 0;
+
+  function spawn(x, y, n, burst) {
+    for (let k = 0; k < n; k++) {
+      if (parts.length >= MAX) parts.shift();
+      const a = burst ? Math.random() * Math.PI * 2 : (-Math.PI / 2 + (Math.random() - .5) * 2.2);
+      const sp = burst ? (120 + Math.random() * 260) : (40 + Math.random() * 120);
+      parts.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - (burst ? 60 : 20),
+        img: PETALS[(Math.random() * PETALS.length) | 0], s: 12 + Math.random() * 14,
+        r: Math.random() * 6.3, vr: (Math.random() - .5) * 7,
+        fl: Math.random() * 6.3, fs: 3 + Math.random() * 4,
+        t: 0, life: 1.6 + Math.random() * 1.2 });
+    }
+    if (!running) { running = true; last = performance.now(); requestAnimationFrame(tick); }
+  }
+
+  addEventListener("pointerdown", e => {
+    if (e.button > 0) return;
+    down = true; px = e.clientX; py = e.clientY; acc = 0;
+    spawn(px, py, reduce ? 5 : 16, true);
+  }, { passive: true });
+  addEventListener("pointermove", e => {
+    if (!down) return;
+    const nx = e.clientX, ny = e.clientY;
+    acc += Math.hypot(nx - px, ny - py);
+    while (acc > 9) { acc -= 9; const t = Math.random(); spawn(px + (nx - px) * t, py + (ny - py) * t, 1, false); }
+    px = nx; py = ny;
+  }, { passive: true });
+  ["pointerup", "pointercancel", "blur"].forEach(ev => addEventListener(ev, () => down = false));
+  addEventListener("scroll", () => { if (down && !fine) down = false; }, { passive: true }); // на телефоне прокрутка — не «рисование»
+
+  function tick(now) {
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    if (down) { held += dt; while (held > .045) { held -= .045; spawn(px, py, 1, false); } } else held = 0;
+    cx.setTransform(DPR, 0, 0, DPR, 0, 0); cx.clearRect(0, 0, W, H);
+    for (let i = parts.length - 1; i >= 0; i--) {
+      const p = parts[i]; p.t += dt;
+      if (p.t > p.life) { parts.splice(i, 1); continue; }
+      p.vx *= Math.pow(.25, dt); p.vy = p.vy * Math.pow(.35, dt) + 120 * dt;
+      p.fl += p.fs * dt;
+      p.x += (p.vx + Math.sin(p.fl) * 28) * dt; p.y += p.vy * dt; p.r += p.vr * dt;
+      const k = p.t / p.life, al = k < .1 ? k / .1 : 1 - Math.max(0, (k - .55) / .45);
+      if (!p.img.complete || !p.img.naturalWidth) continue;
+      const w = p.s, h = w * p.img.naturalHeight / p.img.naturalWidth, flip = Math.cos(p.fl * .8);
+      cx.save(); cx.globalAlpha = al; cx.translate(p.x, p.y); cx.rotate(p.r); cx.scale(flip < 0 ? -1 : 1, .35 + .65 * Math.abs(flip));
+      cx.drawImage(p.img, -w / 2, -h / 2, w, h); cx.restore();
+    }
+    if (parts.length || down) requestAnimationFrame(tick); else { running = false; cx.clearRect(0, 0, W, H); }
+  }
+})();
+
+// Запрет ПКМ
+document.addEventListener('contextmenu', e => {
+  e.preventDefault();
+});
+
+// Запрет копирования
+document.addEventListener('copy', e => {
+  e.preventDefault();
+});
+
+// Запрет горячих клавиш
+document.addEventListener('keydown', e => {
+
+  if (
+    (
+      e.ctrlKey &&
+      ['c', 'u', 's', 'a'].includes(e.key.toLowerCase())
+    ) ||
+    e.key === 'F12'
+  ) {
+    e.preventDefault();
+  }
+});
+
+// ===== Шапка, полоса прогресса, появление блоков =====
+(() => {
+  const root = document.documentElement;
+  root.classList.add('js');
+
+  const bar = document.createElement('div');
+  bar.className = 'scroll-progress';
+  bar.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(bar);
+
+  const header = document.querySelector('.site-header');
+  const update = () => {
+    // шапка той же ширины, что и страница, даже если её сжала боковая панель
+    header.style.setProperty('--page-w', document.body.clientWidth + 'px');
+    const max = root.scrollHeight - innerHeight;
+    bar.style.setProperty('--p', max > 0 ? (scrollY / max).toFixed(4) : 0);
+    header.classList.toggle('scrolled', scrollY > 40);
+  };
+  addEventListener('scroll', update, { passive: true });
+  addEventListener('resize', update);
+  addEventListener('load', update);
+  if ('ResizeObserver' in window) new ResizeObserver(update).observe(document.body);
+  update();
+
+  const items = document.querySelectorAll('.fifth-columns .column');
+  items.forEach(el => el.classList.add('reveal'));
+  if (!('IntersectionObserver' in window)) { items.forEach(el => el.classList.add('is-in')); return; }
+  const io = new IntersectionObserver(entries => {
+    let n = 0;
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      const el = e.target;
+      el.style.transitionDelay = (n++ * 90) + 'ms';
+      el.classList.add('is-in');
+      io.unobserve(el);
+      setTimeout(() => { el.style.transitionDelay = ''; }, 1700);
+    });
+  }, { threshold: 0.15 });
+  items.forEach(el => io.observe(el));
+})();
+</script>
+</body>
+</html>
