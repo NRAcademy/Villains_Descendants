@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#000000" />
+<title>VILLAINS DESCENDANTS — Государство и история</title>
+<link rel="preload" as="image" href="Роли/стол.webp" />
+<style>
+@font-face { font-family: 'AmericanaTOT'; src: url('Главная/шрифты/AmericanaTOT.otf') format('opentype'); }
+@font-face { font-family: 'Anticva'; src: url('Главная/шрифты/Anticva.otf') format('opentype'); }
+@font-face { font-family: 'Constantine'; src: url('Главная/шрифты/Constantine.ttf') format('truetype'); }
+
+:root { --ease: cubic-bezier(.22, .8, .2, 1); --wine: #883a3a; --ink: #3e3832; }
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  min-height: 100%; background: #000; scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%; scrollbar-width: thin; scrollbar-color: #4a2020 #000;
+}
+body {
+  margin: 0; min-height: 100%; background: #000; color: #fff;
+  font-family: 'AmericanaTOT', sans-serif; overflow-x: clip;
+  -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
+}
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: #000; }
+::-webkit-scrollbar-thumb { background: #4a2020; border-radius: 8px; }
+::-webkit-scrollbar-thumb:hover { background: var(--wine); }
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; text-decoration: none; }
+a, button, .fifth-columns li { cursor: url("Главная/курсор/custom-cursor.png") 0 0, auto !important; }
+a:focus-visible, button:focus-visible { outline: 1px solid rgba(255,255,255,.85); outline-offset: 6px; }
+.menu a:focus-visible { outline-color: var(--ink); }
+
+/* ---- курсор-перо и лепестки ---- */
+#cursor { position: fixed; left: 0; top: 0; width: 60px; height: 60px; pointer-events: none; z-index: 99999999; will-change: transform; display: none; }
+#petals { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 99999998; }
+@media (hover: hover) and (pointer: fine) {
+  html.cursor-on, html.cursor-on * { cursor: none !important; }
+  html.cursor-on #cursor { display: block; }
+}
+
+/* ---- полоса прогресса ---- */
+.scroll-progress {
+  position: fixed; top: 0; left: 0; width: 100%; height: 3px; z-index: 1100;
+  transform: scaleX(var(--p, 0)); transform-origin: 0 50%; pointer-events: none;
+  background: linear-gradient(90deg, var(--wine), #e8d9c4); box-shadow: 0 0 10px rgba(136, 58, 58, .8);
+}
+
+/* ==== ШАПКА (как на главной) ==== */
+.site-header {
+  position: fixed; top: 0; left: 0; width: var(--page-w, 100%); z-index: 1000; container: bar / inline-size;
+  background: rgba(1, 1, 1, .777);
+  transition: background .45s, box-shadow .45s;
+}
+.site-header.scrolled {
+  background: rgba(1,1,1,.86);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 1px 0 rgba(255,255,255,.07), 0 10px 30px rgba(0,0,0,.5);
+}
+.header-inner { width: 100%; height: 2.3cm; transition: height .45s var(--ease); padding: 0 6cm 0 4cm; display: flex; justify-content: flex-end; align-items: center; gap: 80px; }
+.site-header.scrolled .header-inner { height: 1.75cm; }
+.header-link { position: relative; font-family: 'Anticva', serif; font-size: 24px; transition: .3s; }
+.header-link:hover { text-shadow: 0 0 10px white; }
+.header-link::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -6px; height: 1px; background: currentColor;
+  transform: scaleX(0); transform-origin: left; transition: transform .4s var(--ease);
+}
+.header-link:hover::after { transform: scaleX(1); }
+
+/* Вёрстка зависит от реальной ширины страницы, а не окна:
+   работает и на телефоне, и когда страницу сжимает боковая панель браузера */
+.page { container: page / inline-size; overflow-x: clip; }
+
+/* ==== СТОЛ И ЛИСТ, как в «Клубах» и «Занятых ролях» ==== */
+@font-face { font-family: "Gangitem"; src: url("Главная/шрифты/Gangitem.ttf") format("truetype"); }
+.menu { position: relative; color: #2f2a27; }
+/* стол с бумагами */
+.desk { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.desk::before { content: ""; position: absolute; inset: 0; background: url("Роли/стол.webp") 50% 0 / auto 940px no-repeat; }
+.desk::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(0,0,0,.5), rgba(0,0,0,.05) 260px, rgba(0,0,0,.2) 420px, #000 98%), radial-gradient(120% 70% at 50% 25%, transparent 35%, #000 95%); }
+.desk { max-height: 940px; }
+.stage { position: relative; min-height: calc(100vh - 170px); min-height: calc(100svh - 170px); padding: 112px 24px 34px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+
+[hidden] { display: none !important; }
+.stage { justify-content: flex-start; min-height: 100vh; }
+.hello { text-align: center; color: #fff; margin: 6px 0 30px; }
+.hello h1 { margin: 0; font: normal clamp(33px, 7.4cqw, 72px) / 1.05 'Constantine', serif; letter-spacing: -.045em; text-transform: uppercase; text-shadow: 0 0 10px rgba(255,255,255,.45), 0 0 24px rgba(255,255,255,.3); }
+.hello svg { display: block; width: min(480px, 80%); margin: 12px auto; filter: drop-shadow(0 0 4px rgba(255,255,255,.6)); }
+.hello p { margin: 0 auto; max-width: 760px; font: normal clamp(15px, 2.6cqw, 19px) / 1.4 'Anticva', serif; }
+
+.sheet-back, .sheet-main { position: absolute; background: #cfc9c4 url("Роли/бумага.webp") 50% 0 / 100% auto repeat-y; box-shadow: 0 18px 50px rgba(0,0,0,.65), 0 2px 6px rgba(0,0,0,.5); }
+.sheet-back { inset: 10px -13px -10px 15px; filter: brightness(.55); }
+.sheet-back.two { inset: 0 14px 4px -12px; filter: brightness(.7); }
+.sheet-main { inset: 0; }
+.sheet-main::before { content: ""; position: absolute; inset: 14px; border: 1px solid rgba(60,45,38,.45); outline: 1px solid rgba(60,45,38,.2); outline-offset: -5px; }
+.book { position: relative; width: 100%; max-width: 1140px; }
+.book-in { position: relative; padding: 38px 44px 44px; }
+
+/* снимки глав */
+.wall { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 34px 26px; margin: 34px 0 0; padding: 0; list-style: none; }
+.snap { position: relative; display: block; width: 100%; padding: 10px 10px 13px; border: 0; background: #f1ede7; color: #2f2825; text-align: left; box-shadow: 0 10px 22px rgba(0,0,0,.36), 0 1px 3px rgba(0,0,0,.3); transition: transform .45s var(--ease), box-shadow .45s; }
+.wall li:nth-child(3n+1) .snap { transform: rotate(-1.4deg); } .wall li:nth-child(3n+2) .snap { transform: rotate(.9deg); } .wall li:nth-child(3n) .snap { transform: rotate(-.5deg); }
+.snap::before { content: ""; position: absolute; z-index: 1; left: 50%; top: -13px; width: 92px; height: 26px; margin-left: -46px; background: rgba(214,204,194,.78); box-shadow: 0 1px 3px rgba(0,0,0,.18); transform: rotate(-2deg); }
+.snap img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.snap b { display: block; margin: 12px 4px 4px; font: normal 21px / 1.1 'Anticva', serif; color: #8a2f27; }
+.snap small { display: block; margin: 0 4px; font: normal 14px / 1.25 'Anticva', serif; color: #5a4a42; }
+@media (hover: hover) { .wall li .snap:hover { transform: rotate(0) translateY(-6px) scale(1.015); box-shadow: 0 20px 34px rgba(0,0,0,.45); } }
+.snap:focus-visible { outline: 2px solid #8a2f27; outline-offset: 3px; }
+
+/* ---- страница главы ---- */
+.book.open { animation: open .6s var(--ease) both; }
+@keyframes open { from { opacity: 0; transform: translateY(36px); } to { opacity: 1; transform: none; } }
+.bar { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 26px; }
+.bar button { height: 40px; padding: 0 16px; border: 1px solid rgba(70,50,42,.55); background: rgba(226,219,212,.7); color: #4a3c35; font: normal 15px 'Anticva', serif; transition: background .3s, color .3s; }
+@media (hover: hover) { .bar button:hover { background: #7c2a24; color: #fff; } }
+.bar div { display: flex; gap: 8px; }
+.club { display: grid; grid-template-columns: 47% 1fr; gap: 34px 38px; align-items: start; }
+.club-photo { position: relative; padding: 11px 11px 34px; background: #f1ede7; box-shadow: 0 14px 30px rgba(0,0,0,.45); transform: rotate(-1.8deg); }
+.club-photo img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.clip { position: absolute; z-index: 2; left: 9%; top: -18px; width: 17px; height: 54px; border: 3px solid #8d8681; border-radius: 9px; transform: rotate(6deg); box-shadow: 1px 2px 3px rgba(0,0,0,.45); }
+.clip::after { content: ""; position: absolute; inset: 6px 1px 8px; border: 2.5px solid #8d8681; border-radius: 6px; }
+.club h2 { position: relative; z-index: 1; width: fit-content; max-width: 104%; margin: -26px 0 18px -10px; padding: 11px 44px 12px 22px; transform: rotate(-1deg); font: normal clamp(23px, 4.6cqw, 35px) / 1.04 'Anticva', serif; color: #7c2a24; background: linear-gradient(100deg, #cbb9a9, #e6dacd 45%, #d3c3b4); clip-path: polygon(0 0, 95% 0, 100% 50%, 95% 100%, 0 100%); }
+.plate { margin-top: 8px; padding: 10px 18px; background: linear-gradient(90deg, rgba(120,106,98,.42), rgba(226,219,212,.95) 6%, rgba(226,219,212,.8) 92%, rgba(120,106,98,.25)); box-shadow: 0 3px 8px rgba(0,0,0,.25); font: normal 17px / 1.25 'Anticva', serif; color: #3a322e; }
+.plate small { display: block; margin-bottom: 2px; font: normal 13px / 1.2 'Anticva', serif; color: #8a2f27; }
+.cards { display: grid; gap: 14px; }
+.card { position: relative; padding: 13px 24px 16px 30px; background: linear-gradient(120deg, rgba(196,188,182,.75), rgba(232,228,223,.8) 60%, rgba(205,197,191,.7)); border: 1px solid rgba(70,55,48,.35); border-bottom-color: rgba(50,38,33,.7); box-shadow: 0 4px 9px rgba(0,0,0,.25); }
+.card::before { content: ""; position: absolute; left: 9px; top: 8px; bottom: 8px; width: 4px; border: solid rgba(80,55,48,.5); border-width: 0 1px; }
+.card::after { content: "✦"; position: absolute; left: -9px; top: -13px; font: 21px/1 serif; color: #a04a40; text-shadow: 0 1px 2px rgba(0,0,0,.35); }
+.card h3 { margin: 0 0 7px; font: normal 19px / 1.2 'Anticva', serif; color: #2b2522; }
+.card p, .card li { margin: 0; font: normal 15.5px / 1.42 'Constantine', serif; color: #55433b; }
+.card ul { margin: 0; padding: 0; list-style: none; }
+.card li { position: relative; padding-left: 17px; } .card li + li { margin-top: 9px; }
+.card li::before { content: ""; position: absolute; left: 2px; top: .56em; width: 6px; height: 6px; border-radius: 50%; background: #a04a40; }
+.faces { display: flex; flex-wrap: wrap; gap: 10px 16px; margin-top: 7px; }
+.who { display: flex; align-items: center; gap: 9px; color: #2f2825; font: normal 16px / 1.1 'Anticva', serif; }
+.who i { flex: 0 0 auto; width: 46px; height: 46px; display: grid; place-items: center; border-radius: 50%; overflow: hidden; color: #e8dcd0; font: normal 21px/1 'Anticva', serif; background: radial-gradient(circle at 50% 35%, #6a4a42, #1d1413 80%); box-shadow: 0 0 0 2px #7d6a5c; transition: box-shadow .3s; }
+.who img { width: 100%; height: 100%; object-fit: cover; }
+@media (hover: hover) { a.who:hover { color: #8a2f27; } a.who:hover i { box-shadow: 0 0 0 3px #a04a40; } }
+
+/* ==== КОЛОНКИ (как на главной) ==== */
+.fifth-columns {
+  position: relative; width: calc(100% - 120px); max-width: 860px; margin: 24px auto 28px; padding: 20px 30px;
+  display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 60px;
+}
+.column { min-width: 0; text-align: left; }
+.column-title { font-family: "Anticva", serif; font-size: 14px; font-weight: 600; margin: 0 0 14px; color: var(--wine); }
+.fifth-columns ul { list-style: none; padding: 0; margin: 0; }
+.fifth-columns li, .creator-text { font-family: "Anticva", serif; font-size: 12px; color: #f0f0f0; transition: color .3s ease, transform .2s ease; }
+.fifth-columns li { margin-bottom: 5px; }
+.fifth-columns li a { display: block; }
+.fifth-columns li:hover, .creator-text:hover { color: var(--wine); transform: translateX(4px); }
+.help-row { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.coffin-icon { width: 18px; height: 18px; object-fit: contain; flex-shrink: 0; }
+.creator-text { line-height: 1; }
+.group-message-button {
+  display: inline-block; background: var(--wine); color: #fff; font-family: "Anticva", serif; font-size: 12px;
+  padding: 6px 12px; border-radius: 6px; transition: background .3s ease;
+}
+.group-message-button:hover { background: #aa4c4c; }
+
+/* ---- появление при прокрутке ---- */
+.js .reveal { opacity: 0; translate: 0 34px; transition: opacity 1s var(--ease), translate 1.1s var(--ease), filter .4s ease, transform .6s var(--ease); }
+.js .reveal.is-in { opacity: 1; translate: 0 0; }
+
+@container bar (max-width: 1100px) {
+  .header-inner { padding: 0 28px; gap: 36px; }
+  .header-link { font-size: 20px; }
+}
+@container bar (max-width: 900px) {
+  .header-inner { height: 60px; padding: 0 10px; gap: clamp(12px, 5cqw, 36px); justify-content: center; }
+  .site-header.scrolled .header-inner { height: 52px; }
+  .header-link { font-size: clamp(12px, 3.8cqw, 18px); padding: 12px 0; }
+  .header-link::after { bottom: 6px; }
+}
+
+/* ==== ПЛАНШЕТ И ТЕЛЕФОН: колонки ==== */
+@container page (max-width: 760px) {
+  .fifth-columns { column-gap: 12px; width: calc(100% - 20px); padding: 10px 8px; margin: 10px auto 18px; }
+  .column-title { font-size: 11.5px; margin-bottom: 8px; line-height: 1.15; }
+  .fifth-columns li, .creator-text, .group-message-button { font-size: 10px; }
+  .fifth-columns li { margin-bottom: 0; padding: 4px 0; line-height: 1.2; }
+  .fifth-columns li a { margin: -4px 0; padding: 4px 0; }
+  .help-row { gap: 6px; padding: 4px 0; margin-bottom: 6px; }
+  .coffin-icon { width: 15px; height: 15px; }
+  .group-message-button { padding: 6px 10px; border-radius: 5px; }
+}
+
+/* ==== ПЛАНШЕТ И ТЕЛЕФОН ==== */
+@container page (max-width: 900px) {
+  .stage { padding: 88px 12px 26px; }
+  .hello { margin-bottom: 22px; }
+  .sheet-back { inset: 6px -5px -7px 7px; } .sheet-back.two { inset: 0 7px 2px -5px; }
+  .sheet-main::before { inset: 7px; }
+  .book-in { padding: 24px clamp(17px, 4.6cqw, 32px) 28px; }
+  .kind { height: 40px; padding: 0 clamp(9px, 3.2cqw, 20px); font-size: clamp(13px, 3.8cqw, 16px); }
+  .wall { grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 28px 22px; margin-top: 30px; }
+  .rules { grid-template-columns: 1fr; margin-top: 34px; }
+  .club { grid-template-columns: 1fr; gap: 24px; }
+  .bar { margin-bottom: 24px; } .bar button { height: 38px; padding: 0 clamp(9px, 3cqw, 16px); font-size: clamp(12.5px, 3.6cqw, 15px); }
+  .bar button { white-space: nowrap; }
+  .club-photo { padding: 8px 8px 30px; } .clip { width: 13px; height: 42px; top: -13px; }
+  .card { padding: 11px 16px 14px 24px; } .card p, .card li { font-size: 14.5px; line-height: 1.38; }
+  .plate { font-size: 16px; padding: 9px 14px; }
+}
+/* на телефоне вместо слов — стрелки */
+@container page (max-width: 480px) {
+  .bar div button { width: 52px; padding: 0; } .bar div span { display: none; }
+  .bar div button::after { content: ""; display: block; width: 10px; height: 10px; margin: 0 auto; border: solid currentColor; border-width: 2px 2px 0 0; transform: translateX(-2px) rotate(45deg); }
+  .bar #prev::after { transform: translateX(2px) rotate(-135deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .js .reveal { opacity: 1; translate: none; transition: none; }
+  .book.open { animation: none; }
+  .dossier.open, .group.open { animation: none; }
+}
+
+/* ==== ГЛАВЫ, как во «Введении» ==== */
+@font-face { font-family: 'Brahms'; src: url('Государство и история/brahms-gotisch.woff2') format('woff2'); }
+.wall { margin-top: 10px; }
+.snap img { background: #08060b; }
+.club .card p { font-size: 16.5px; line-height: 1.45; }
+.club .card a, .plate a { color: #8a2f27; border-bottom: 1px solid rgba(138,47,39,.45); }
+.club-photo { padding-bottom: 12px; transform: rotate(-1.1deg); }
+.club-photo .scene { position: relative; overflow: hidden; background: #07050a; aspect-ratio: 16 / 11; touch-action: pan-y; }
+.club-photo .scene img, .club-photo .scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; aspect-ratio: auto; }
+.cap { margin: 0; min-height: 3.5em; padding: 11px 6px 0; display: grid; place-items: center; text-align: center; font: normal 15.5px / 1.25 'Anticva', serif; color: #5a4a42; text-wrap: balance; }
+.club h2 { margin: 16px 0 14px -10px; outline: none; }
+
+/* расы: круглые портреты, как в «Занятых ролях» */
+.rings { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px clamp(12px, 3cqw, 24px); margin: 4px 0 6px; }
+.rings button { width: 88px; padding: 0; border: 0; background: none; color: #4a3c35; font: normal 15px / 1.1 'Anticva', serif; }
+.rings i { display: block; width: 74px; height: 74px; margin: 0 auto 8px; border-radius: 50%; overflow: hidden; background: radial-gradient(circle at 50% 35%, #55403c, #120c0e 80%); box-shadow: 0 0 0 2px #7d6a5c; filter: grayscale(.7) brightness(.72); transition: box-shadow .3s, filter .3s, transform .3s; }
+.rings img { width: 150%; max-width: none; margin: -2% 0 0 -25%; }
+.rings [aria-pressed="true"] { color: #8a2f27; }
+.rings [aria-pressed="true"] i, .rings button:hover i { filter: none; }
+.rings [aria-pressed="true"] i { box-shadow: 0 0 0 3px #a04a40, 0 6px 14px rgba(0,0,0,.35); transform: scale(1.06); }
+/* книга с краткими сведениями */
+.tome { position: relative; width: min(100%, 940px); margin: 0 auto; perspective: 2200px; cursor: pointer; box-shadow: 0 16px 34px rgba(0,0,0,.5); }
+.spread { display: grid; grid-template-columns: 1fr 1fr; }
+.page-l, .page-r { position: relative; aspect-ratio: 440 / 520; overflow: hidden; background-size: 100% 100%; }
+.page-l img { width: 100%; height: 100%; object-fit: cover; }
+.page-l::after { content: ""; position: absolute; inset: 0; background: linear-gradient(270deg, rgba(0,0,0,.55), transparent 14%); }
+.page-r::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(40,22,10,.5), transparent 13%); }
+.page-r { color: #4d3320; font-family: 'Brahms', 'Anticva', serif; text-align: center; }
+.page-r .in { position: absolute; inset: 15% 9% 17.5%; display: flex; flex-direction: column; justify-content: center; gap: 5%; }
+.page-r h3 { margin: 0; font: normal 34px / 1 'Brahms', serif; color: #6a4526; }
+.page-r .pt { display: grid; grid-template-columns: 96px 1fr; gap: 14px; align-items: center; text-align: left; font-size: 17.5px; line-height: 1.14; }
+.page-r .pt:last-child { grid-template-columns: 1fr 100px; }
+.page-r .pt img { width: 100%; mix-blend-mode: multiply; }
+.leaf { position: absolute; left: 50%; top: 0; width: 50%; height: 100%; transform-style: preserve-3d; transform-origin: 0 50%; z-index: 3; pointer-events: none; }
+.leaf > * { position: absolute; inset: 0; aspect-ratio: auto; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.leaf > :last-child { transform: rotateY(180deg); }
+.leaf.fwd { animation: turn 1.15s cubic-bezier(.45,.05,.35,1) forwards; }
+.leaf.back { animation: turn 1.15s cubic-bezier(.45,.05,.35,1) reverse forwards; }
+@keyframes turn { from { transform: rotateY(0); } to { transform: rotateY(-180deg); } }
+.pager { display: flex; justify-content: center; gap: 8px; margin-top: 18px; }
+.pager button { width: 44px; height: 44px; border: 0; background: url("Главная/курсор/petal1.png") 50% 50% / 26px no-repeat; filter: grayscale(1) brightness(.7); opacity: .55; transition: filter .4s, scale .4s, opacity .4s; }
+.pager button[aria-current="true"] { filter: none; opacity: 1; scale: 1.25; }
+
+@container page (max-width: 900px) {
+  .club .card p { font-size: 15.5px; }
+  .club-photo { padding-bottom: 8px; }
+  .cap { font-size: 15px; }
+  .rings { gap: 10px 0; justify-content: space-between; } .rings button { width: 25%; font-size: clamp(10.5px, 2.95cqw, 15px); } .rings i { width: 60px; height: 60px; }
+}
+@container page (max-width: 760px) {
+  .spread { grid-template-columns: 1fr; }
+  .page-l { aspect-ratio: 752 / 860; }
+  .page-r { aspect-ratio: auto; }
+  .page-r .in { position: relative; inset: auto; padding: 19cqw 8.5% 23cqw; gap: 18px; min-height: 118cqw; }
+  .page-r h3 { font-size: clamp(24px, 7.2cqw, 33px); }
+  .page-r .pt { grid-template-columns: 66px 1fr; gap: 10px; font-size: clamp(15.5px, 4.3cqw, 18px); }
+  .page-r .pt:last-child { grid-template-columns: 1fr 68px; }
+  .page-l::after { background: linear-gradient(0deg, rgba(0,0,0,.45), transparent 10%); }
+  .page-r::after { background: linear-gradient(180deg, rgba(40,22,10,.4), transparent 8%); }
+  .spread.swap { animation: come .6s; }
+}
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* ==== ГОСУДАРСТВО И ИСТОРИЯ ==== */
+.page-r.p1 h3 { color: #4d331f; } .page-r.p2 { color: #17120f; } .page-r.p2 h3 { color: #0d0a09; } .page-r.p3 { color: #1c4a25; } .page-r.p3 h3 { color: #14501f; }
+.page-r h3 { text-wrap: balance; }
+.club .card p + p { margin-top: 9px; }
+.where { display: block; margin: -3px 0 7px; font: normal 14.5px / 1.2 'Anticva', serif; color: #a04a40; }
+.card { transition: box-shadow .5s, border-color .5s; } .card.lit { border-color: #a04a40; box-shadow: 0 0 0 2px rgba(160,74,64,.75), 0 8px 18px rgba(0,0,0,.35); }
+.club .cards { align-content: start; } .club > div { min-width: 0; }
+@container page (min-width: 901px) { .stick { position: sticky; top: 96px; } }
+
+/* деньги */
+#purse { background: #6b4a30 url("Государство и история/страница 1.webp") 50% 40% / 190% auto; box-shadow: inset 0 0 70px rgba(40,18,6,.75); cursor: pointer; }
+.rings.money { justify-content: space-between; gap: 12px 0; margin-top: 18px; }
+.rings.money button { width: 16.6%; font-size: 14px; }
+.rings.money i { display: grid; place-items: center; width: 62px; height: 62px; filter: none; background: url("Государство и история/мадол.webp") 50% 50% / 100% 100%; box-shadow: 0 4px 9px rgba(0,0,0,.4); font-style: normal; }
+.rings.money u { text-decoration: none; font: normal 26px/1 'Constantine', serif; color: #57390f; text-shadow: 1px 1px 0 #efd79a; }
+.rings.money .note i { width: 78px; height: 46px; margin-top: 8px; border-radius: 0; background: url("Государство и история/страница 1.webp") 50% 30% / 150% auto; box-shadow: inset 0 0 0 4px rgba(255,255,255,.18), inset 0 0 0 5px rgba(95,55,25,.5), 0 4px 9px rgba(0,0,0,.4); } .rings.money .note u { font-size: 20px; color: #6d1d17; text-shadow: none; }
+.rings.money button:hover i, .rings.money button:active i { transform: translateY(-4px); }
+
+/* суд */
+#caseText { position: absolute; left: 5%; right: 5%; bottom: 5%; margin: 0; padding: 16px 20px 15px; background: #e9dfd1 url("Государство и история/страница 1.webp") 50% 40% / 200% auto; box-shadow: 0 8px 20px rgba(0,0,0,.55); color: #33241a; text-align: center; font: normal clamp(16px, 1.75cqw, 19px) / 1.25 'Anticva', serif; transform: rotate(.7deg); text-wrap: balance; }
+.club-photo #court { aspect-ratio: 1 / .92; } #court img { object-position: 45% 0; }
+#seal { position: absolute; left: 50%; top: 34%; padding: 8px 20px 6px; border: 4px solid #b3161b; color: #c4181e; background: rgba(20,4,4,.35); font: normal clamp(26px, 3.4cqw, 40px)/1 'Anticva', serif; opacity: 0; transform: translate(-50%,-50%) rotate(-11deg) scale(2.2); filter: url(#rough); pointer-events: none; }
+#seal.ok { border-color: #2f7d3b; color: #4fae5d; }
+.done #seal { opacity: 1; transform: translate(-50%,-50%) rotate(-11deg); transition: transform .22s cubic-bezier(.5,0,.9,.4), opacity .12s; }
+.verdicts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 12px 4px 0; }
+.verdicts button { flex: 1 1 28%; min-height: 44px; padding: 6px 10px; border: 0; background: linear-gradient(90deg, rgba(124,42,36,.12), #7c2a24 22%, #8a2f27 78%, rgba(124,42,36,.12)); color: #fff; font: normal 16.5px / 1.1 'Anticva', serif; transition: filter .3s; }
+.verdicts button:hover { filter: brightness(1.3); }
+
+/* эпохи */
+.kinds { display: flex; justify-content: center; }
+.kind { height: 44px; padding: 0 20px; border: 1px solid rgba(70,50,42,.55); margin-left: -1px; background: rgba(226,219,212,.7); color: #4a3c35; font: normal 16px 'Anticva', serif; transition: background .3s, color .3s; }
+.kind.on { background: #7c2a24; color: #fff; }
+@keyframes come { from { opacity: 0; transform: translateY(18px) scale(.97); } }
+#eras { margin-bottom: 4px; } #eras .kind { flex: 1 1 auto; padding: 0 8px; font-size: 16px; white-space: nowrap; }
+#era { cursor: pointer; } #eraimg.in { animation: come .8s var(--ease); } #era img { object-position: 50% 0; }
+.eraText { animation: come .6s var(--ease); }
+.secret { cursor: pointer; }
+.secret span { background: url("Сюжет/мазок.webp") 0 50% / 100% 100% no-repeat; color: transparent; padding: .1em .25em; margin: 0 -.1em; -webkit-box-decoration-break: clone; box-decoration-break: clone; transition: background-size .8s var(--ease), color .5s .2s; }
+.secret:hover span { filter: drop-shadow(0 0 4px rgba(140,16,20,.7)); }
+.secret.open span { background-size: 0 100%; background-position: 100% 50%; color: #8c1114; }
+
+/* кот и хранилище */
+.club-photo #cat { aspect-ratio: 1000 / 1080; } #cat { cursor: pointer; }
+.club-photo #cat img, .club-photo #cat canvas { height: auto; aspect-ratio: 1000 / 1150; object-fit: fill; }
+.vault { }
+#vault.no img { animation: no .4s; } @keyframes no { 25% { transform: translateX(-7px); } 60% { transform: translateX(7px); } }
+.plate span { line-height: 1.32; }
+@container page (max-width: 900px) {
+  .rings.money button { width: 16.6%; font-size: clamp(9.5px, 2.6cqw, 14px); } .rings.money i { width: min(13.5cqw, 62px); height: min(13.5cqw, 62px); } .rings.money .note i { width: min(15cqw, 80px); height: min(9.4cqw, 48px); margin-top: 2cqw; }
+  .rings.money u { font-size: min(6cqw, 26px); } .rings.money .note u { font-size: min(4.6cqw, 20px); }
+  #caseText { font-size: clamp(15px, 4.1cqw, 22px); padding: 11px 14px; } #seal { font-size: clamp(26px, 8cqw, 46px); }
+  #eras .kind { min-width: 0; padding: 0 3px; font-size: clamp(11.5px, 3.6cqw, 17px); }
+  .where { font-size: 14px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ШАПКА -->
+<header class="site-header">
+  <nav class="header-inner" aria-label="Главное меню">
+    <a class="header-link" href="guidebook.html">НАЗАД</a>
+    <a class="header-link" href="introduction.html">ВВЕДЕНИЕ</a>
+    <a class="header-link" href="applicant.html">АНКЕТА</a>
+    <a class="header-link" href="https://vk.com/@villains_descendants-karta-strany-chudes" target="_blank" rel="noopener">ЛОКАЦИИ</a>
+  </nav>
+</header>
+
+<!-- ГОСУДАРСТВО И ИСТОРИЯ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rough"><feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter></svg>
+<div class="page">
+<main class="menu">
+  <div class="desk" aria-hidden="true"></div>
+  <div class="stage">
+    <div class="hello">
+      <h1>Государство и история</h1>
+      <svg viewBox="0 0 1004 90" aria-hidden="true">
+        <defs><linearGradient id="ln"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".12" stop-color="#fff" stop-opacity=".6"/><stop offset=".5" stop-color="#fff"/><stop offset=".88" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+        <rect y="43.6" width="1004" height="2.8" fill="url(#ln)"/>
+        <path d="M502 2C504 32 512 42 540 45 512 48 504 58 502 88 500 58 492 48 464 45 492 42 500 32 502 2Z" fill="#fff"/>
+      </svg>
+      <p>Деньги, законы и события, которые изменили мир. Выбери снимок, чтобы узнать больше.</p>
+    </div>
+
+    <!-- все главы -->
+    <div class="book" id="list">
+      <div class="sheet-back"></div><div class="sheet-back two"></div><div class="sheet-main"></div>
+      <div class="book-in">
+        <ul class="wall">
+          <li><button type="button" class="snap" data-n="0"><img src="Государство и история/король.webp" alt="" style="object-position:50% 0"><b>Коротко о главном</b><small>Три разворота для тех, кто спешит</small></button></li>
+          <li><button type="button" class="snap" data-n="1"><img src="Государство и история/деньги.webp" alt="" style="object-position:50% 50%"><b>Валюта мира</b><small>Мадолы: монеты и банкноты</small></button></li>
+          <li><button type="button" class="snap" data-n="2"><img src="Государство и история/закон.webp" alt="" style="object-position:40% 8%"><b>Международные законы</b><small>Семь правил, общих для всех</small></button></li>
+          <li><button type="button" class="snap" data-n="3"><img src="Государство и история/титаны.webp" alt="" style="object-position:50% 30%"><b>История мира</b><small>От Титанов до Академии</small></button></li>
+          <li><button type="button" class="snap" data-n="4"><img src="Государство и история/министр.webp" alt="" style="object-position:50% 4%"><b>Международные организации</b><small>Кто хранит порядок</small></button></li>
+          <li><button type="button" class="snap" data-n="5"><img src="Государство и история/сундук.webp" alt="" style="object-position:50% 50%"><b>Иные организации</b><small>Банк, конгломерат и центр</small></button></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- одна глава -->
+    <div class="book" id="one" hidden>
+      <div class="sheet-back"></div><div class="sheet-back two"></div><div class="sheet-main"></div>
+      <div class="book-in">
+        <div class="bar"><button type="button" id="back">Все главы</button><div><button type="button" id="prev" aria-label="Предыдущая глава"><span>Предыдущая</span></button><button type="button" id="next" aria-label="Следующая глава"><span>Следующая</span></button></div></div>
+        <article class="part" hidden>
+          <h2 class="vh" tabindex="-1">Коротко о главном</h2>
+          <div class="tome" id="book"></div>
+          <div class="pager" id="pager"></div>
+          <p class="cap" style="min-height:0">Листайте страницы касанием</p>
+        </article>
+        <article class="club part" hidden>
+          <div class="stick">
+            <div class="club-photo"><div class="scene" id="purse"><canvas id="pursecv" aria-hidden="true"></canvas></div><span class="clip" aria-hidden="true"></span><p class="cap" id="pursesay" aria-live="polite"></p></div><h2 tabindex="-1">Валюта мира</h2><div class="rings money" id="money"></div>
+          </div>
+          <div class="cards">
+            <section class="card"><h3>Мадол</h3><p>Мадол — основная денежная единица Искажённой Страны Чудес. Один мадол условно равен одному фунту стерлингов (£).</p></section><section class="card"><h3>Монеты и банкноты</h3><p>В обращении находятся монеты номиналом 1, 2, 5 и 10 мадолов, а также банкноты от 20 до 500 мадолов. Безналичная оплата доступна в большинстве городов и учебных заведений.</p></section>
+          </div>
+        </article>
+        <article class="club part" hidden>
+          <div class="stick">
+            <div class="club-photo"><div class="scene" id="court"><img id="courtimg" src="Государство и история/закон.webp" alt=""><p id="caseText"></p><b id="seal"></b></div><span class="clip" aria-hidden="true"></span><div class="verdicts"><button type="button" id="yes">Законно</button><button type="button" id="no">Нарушение</button></div><p class="cap" id="casesay" aria-live="polite"></p></div><h2 tabindex="-1">Международные законы</h2>
+          </div>
+          <div class="cards">
+            <div class="cards" id="laws"><section class="card"><h3>Запрет на изготовление Эликсира Жизни</h3><p>Производство и распространение эликсира, для создания которого используется сердце дракона, запрещены. Нарушение закона карается пожизненным заключением в Азкабане.</p></section><section class="card"><h3>Защита драконов</h3><p>Драконы признаны разумным народом и находятся под международной охраной. Убийство драконов, незаконная добыча их органов и торговля ими считаются особо тяжкими преступлениями.</p></section><section class="card"><h3>Защита разумных существ</h3><p>Все разумные народы обладают равными гражданскими правами независимо от происхождения, расы и магического потенциала.</p></section><section class="card"><h3>Контроль опасной магии</h3><p>Использование магических практик, способных привести к массовым разрушениям, созданию неконтролируемых существ или нарушению законов природы, регулируется Министерством магии.</p></section><section class="card"><h3>Контроль оборотней</h3><p>Ликантропия не является преступлением. Оборотни обязаны соблюдать меры безопасности во время полнолуния и несут ответственность за причинённый вред.</p></section><section class="card"><h3>Контроль магических существ</h3><p>Содержание опасных существ требует специальной лицензии.</p></section><section class="card"><h3>Регистрация анимагов</h3><p>Каждый маг, освоивший превращение в животное, обязан пройти государственную регистрацию.</p></section></div>
+          </div>
+        </article>
+        <article class="club part" hidden>
+          <div class="stick">
+            <div class="club-photo"><div class="scene" id="era"><img id="eraimg" src="Государство и история/титаны.webp" alt=""><canvas id="eracv" aria-hidden="true"></canvas></div><span class="clip" aria-hidden="true"></span><p class="cap" id="erasay" aria-live="polite"></p></div><h2 tabindex="-1">История мира</h2><div class="kinds" id="eras" role="group" aria-label="Эпоха"><button type="button" class="kind">Эра Богов</button><button type="button" class="kind">Великая охота</button><button type="button" class="kind">Академия</button></div>
+          </div>
+          <div class="cards">
+            <div class="cards eraText"><section class="card"><h3>Эра Богов</h3><p>Древнейший период истории, когда природа магии оставалась практически неизученной. Обычные люди боялись магов, считая их колдунами и ведьмами. Причины возникновения блота и оверблота также были неизвестны.</p></section><section class="card"><h3>Первородные Фантомы</h3><small class="where">Более тысячи лет назад</small><p>Более тысячи лет назад мир столкнулся с Первородными Фантомами, известными как Титаны. Эти могущественные сущности приносили разрушения и представляли угрозу для всего живого.</p></section><section class="card"><h3>Грозовое копьё</h3><p>Остановить их удалось с помощью магического оружия — Грозового копья, созданного предками семьи Юпитер. Побеждённые Титаны были заточены в Тартаре, а охрана подземной тюрьмы поручена семье, впоследствии ставшей основателями S.T.Y.X.</p></section><section class="card"><h3>О чём молчат учебники</h3><small class="where">Коснитесь чернил, чтобы прочесть</small><p>Однако официальная история скрывает истинную причину этого решения. <span class="secret" role="button" tabindex="0" aria-expanded="false"><span>Предок семьи будущих руководителей S.T.Y.X. поднял восстание против дома Юпитер и заключил союз с Титанами, надеясь захватить власть. После поражения его род был обречён на вечную службу хранителей Тартара.</span></span></p></section><section class="card"><h3>Остров Скорби</h3><p>Позднее Остров Скорби, на котором находился Тартар, был скрыт под водой. Доступ к нему оказался закрыт для посторонних.</p></section></div><div class="cards eraText" hidden><section class="card"><h3>Сердце дракона</h3><small class="where">Около семисот лет назад</small><p>Около семисот лет назад стало известно, что сердце дракона является основным компонентом Эликсира Жизни — зелья, способного исцелять болезни и значительно продлевать жизнь.</p><p>Это открытие спровоцировало массовую охоту на драконов. Ради получения эликсира люди уничтожали целые популяции, не щадя даже молодых особей.</p></section><section class="card"><h3>Война и исход</h3><p>На защиту драконов встали народы фейри, что привело к масштабной войне. После её окончания драконы и поддержавшие их фейри покинули человеческие государства, основав Драконополис и Долину Терновника.</p></section><section class="card"><h3>Мелюзины</h3><p>Мелюзины, не примкнувшие ни к одной из сторон, ушли под воду и стали частью подводного сообщества русалов.</p></section><section class="card"><h3>Новые законы</h3><p>Именно после войны были приняты международные законы о защите разумных существ и запрещено изготовление Эликсира Жизни.</p></section></div><div class="cards eraText" hidden><section class="card"><h3>Основание Академии Ночного Ворона</h3><small class="where">Около пятисот лет назад</small><p>Около пятисот лет назад на Острове Мудрецов была основана Академия Ночного Ворона — международное учебное заведение для подготовки магов независимо от их происхождения и социального положения.</p><p>Академия стала одним из крупнейших образовательных центров магического мира, объединив студентов из разных государств и народов.</p></section></div>
+          </div>
+        </article>
+        <article class="club part" hidden>
+          <div class="stick">
+            <div class="club-photo"><div class="scene" id="cat"><img id="catimg" src="Государство и история/министр.webp" alt=""><canvas id="catcv" aria-hidden="true"></canvas></div><span class="clip" aria-hidden="true"></span><p class="cap" id="catsay" aria-live="polite"></p></div><h2 tabindex="-1">Международные организации</h2><div class="plate"><small>Общие нормы</small><span>Современный магический мир состоит из независимых государств, объединённых международным законодательством. Общие нормы регулируют использование магии, защиту магических существ и сотрудничество между странами.</span></div>
+          </div>
+          <div class="cards">
+            <section class="card"><h3>Международное министерство магии</h3><small class="where">Страна Рассвета</small><p>Высший исполнительный орган магического сообщества. Разрабатывает международные законы, контролирует их соблюдение, регулирует использование магии и координирует взаимодействие государств. Один из членов Министерства — директор S.T.Y.X.</p></section><section class="card"><h3>Международный Визенгамот</h3><small class="where">Страна Рассвета</small><p>Высший судебный орган магического мира. Рассматривает тяжкие преступления, связанные с запрещённой магией, незаконными исследованиями, международными конфликтами и использованием Эликсира Жизни.</p></section><section class="card"><h3>Международная магическая полиция</h3><small class="where">Страна Рассвета</small><p>Правоохранительная организация, расследующая международные преступления, разыскивающая опасных преступников и борющаяся с контрабандой магических существ и артефактов. Сотрудничает с местными властями и Министерством магии.</p></section><section class="card"><h3>Международная конфедерация магов</h3><small class="where">Страна Рассвета</small><p>Дипломатическая организация, объединяющая признанные магические государства. На её заседаниях заключаются международные договоры, решаются территориальные споры и обсуждаются вопросы безопасности. В состав Конфедерации входят правители государств.</p></section><section class="card"><h3>S.T.Y.X. (Стикс)</h3><small class="where">Остров Скорби</small><p>Международная научно-исследовательская организация, специализирующаяся на изучении блота, оверблота и магических аномалий. Располагает лабораториями, исследовательскими комплексами и оперативными подразделениями, занимающимися обнаружением и ликвидацией опасных явлений.</p><p>В чрезвычайных ситуациях сотрудники S.T.Y.X. имеют право изолировать опасные территории и проводить операции по локализации угрозы, в том числе без согласия местных властей, если существует риск массовых разрушений.</p></section><section class="card"><h3>Азкабан</h3><small class="where">Страна Рассвета</small><p>Международная магическая тюрьма строгого режима для наиболее опасных преступников. Сюда направляют осуждённых за применение непростительных заклинаний, массовые убийства, терроризм, незаконное изготовление Эликсира Жизни, браконьерство на драконов и тяжкие преступления против разумных рас.</p></section><section class="card"><h3>Департамент регулирования магических существ</h3><small class="where">Страна Рассвета</small><p>Занимается изучением, регистрацией и защитой магических существ. Контролирует содержание опасных видов, выдаёт соответствующие лицензии и ведёт реестры анимагов, оборотней и опасных существ.</p></section>
+          </div>
+        </article>
+        <article class="club part" hidden>
+          <div class="stick">
+            <div class="club-photo"><div class="scene" id="vault"><img id="vaultimg" src="Государство и история/сундук.webp" alt=""><canvas id="vaultcv" aria-hidden="true"></canvas></div><span class="clip" aria-hidden="true"></span><div class="verdicts" id="words"></div><p class="cap" id="vaultsay" aria-live="polite"></p></div><h2 tabindex="-1">Иные организации</h2><div class="plate"><small>Девиз банка «Фидес»</small><span>Честность открывает путь.<br>Жадность приводит к утрате.<br>То, что доверено «Фидесу», принадлежит лишь своему владельцу.</span></div>
+          </div>
+          <div class="cards">
+            <section class="card"><h3>Волшебный банк «Фидес»</h3><small class="where">Королевство Героев</small><p>Крупнейший международный банк магического мира, основанный при финансовой поддержке конгломерата «Юпитер» около двадцати лет назад. Обслуживает частных клиентов и организации, хранит денежные средства, артефакты, семейные реликвии и важные документы.</p><p>Филиалы «Фидеса» расположены в разных странах. Главный банк известен многоуровневой системой защиты: магической идентификацией личности, охранными чарами, барьерами и специальными хранилищами, доступ к которым имеют только уполномоченные сотрудники.</p></section><section class="card"><h3>Конгломерат «Юпитер»</h3><small class="where">Королевство Героев</small><p>Крупнейшее промышленно-технологическое объединение, основанное на добыче природных ресурсов, редких металлов и развитии магических технологий. Под его управлением находятся предприятия финансовой, промышленной, научной и технологической сфер.</p><p>Одной из дочерних компаний является «Олимп» (Olympus) — ведущий разработчик программного обеспечения и цифровых технологий, включая операционные системы, поисковые сервисы и картографические системы.</p><p>Семья директора S.T.Y.X. связана с руководством «Юпитера» и оказывает влияние на деятельность конгломерата.</p><p>«Юпитер» и «Олимп» сотрудничают с Академией Ночного Ворона: предоставляют студентам места для практики и стажировок, а выпускникам — возможности трудоустройства.</p></section><section class="card"><h3>Образовательно-тренировочный центр</h3><small class="where">Страна Солнечного Света</small><p>Организация, помогающая русалкам адаптироваться к жизни на суше. Центр обучает наземному быту, культуре, использованию транспорта и современных технологий.</p><p>Участники программы могут получить специальное зелье трансформации, позволяющее обрести человеческие ноги. Оно предоставляется бесплатно кандидатам, успешно прошедшим отбор и подтвердившим серьёзность своих намерений.</p><p>Большинство сотрудников центра — добровольцы, поддерживающие развитие отношений между людьми и морским народом.</p></section>
+          </div>
+        </article>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- КОЛОНКИ -->
+<footer class="fifth-columns">
+  <div class="column">
+    <h3 class="column-title">Игровой процесс</h3>
+    <ul>
+      <li><a href="https://vk.com/topic-237442725_60326795" target="_blank" rel="noopener">Список персонажей</a></li>
+      <li><a href="https://vk.com/topic-237442725_60329212" target="_blank" rel="noopener">Бронирование и рерол</a></li>
+      <li><a href="https://vk.com/topic-237442725_62100658" target="_blank" rel="noopener">Анкеты персонажей</a></li>
+      <li><a href="https://vk.com/topic-237442725_62106785" target="_blank" rel="noopener">Отпуск</a></li>
+      <li><a href="https://vk.com/topic-237442725_62108052" target="_blank" rel="noopener">Регистрация веток</a></li>
+    </ul>
+  </div>
+
+  <div class="column">
+    <h3 class="column-title">Обучение</h3>
+    <ul>
+      <li><a href="Дисциплины/lessons.html">Система обучения</a></li>
+      <li><a href="Дисциплины/lessons.html">Дисциплины</a></li>
+      <li><a href="index.html#faculties">Факультеты</a></li>
+      <li>Клубы</li>
+      <li>Фамильяры</li>
+      <li>MAGICAM</li>
+    </ul>
+  </div>
+
+  <div class="column">
+    <h3 class="column-title">Нужна помощь?</h3>
+    <a href="https://vk.com/veneno_bianco" target="_blank" rel="noopener" class="help-row">
+      <img src="Главная/5 финал/гроб 1.png" alt="" class="coffin-icon">
+      <span class="creator-text">Создатель</span>
+    </a>
+    <a class="group-message-button" href="https://vk.com/im/convo/-237442725?entrypoint=unknown" target="_blank" rel="noopener">ЛС группы</a>
+  </div>
+</footer>
+</div>
+
+<script>
+// ===== Курсор-перо и лепестки (как на странице «Тематические игры») =====
+(() => {
+  const DIR = "Главная/курсор/";
+  const TIP_X = 0, TIP_Y = 0;            // точка нажатия — верхний левый угол курсора
+  const fine = matchMedia("(hover:hover) and (pointer:fine)").matches;
+
+  const cur = document.createElement("img");
+  cur.src = DIR + "custom-cursor.png"; cur.id = "cursor"; cur.alt = "";
+  document.body.appendChild(cur);
+  const cv = document.createElement("canvas"); cv.id = "petals";
+  document.body.appendChild(cv);
+
+  let mx = -100, my = -100;
+  addEventListener("pointermove", e => {
+    mx = e.clientX; my = e.clientY;
+    if (e.pointerType === "mouse" && fine) {
+      document.documentElement.classList.add("cursor-on");
+      cur.style.transform = `translate(${mx - TIP_X}px,${my - TIP_Y}px)`;
+    }
+  }, { passive: true });
+  document.addEventListener("mouseleave", () => document.documentElement.classList.remove("cursor-on"));
+
+  const PETALS = [1, 2, 3, 4, 5].map(i => { const im = new Image(); im.src = DIR + "petal" + i + ".png"; return im; });
+  const cx = cv.getContext("2d");
+  const reduce = matchMedia("(prefers-reduced-motion:reduce)").matches;
+  let W = 0, H = 0, DPR = 1;
+  function size() { DPR = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; }
+  size(); addEventListener("resize", size);
+
+  const parts = [], MAX = 260;
+  let down = false, px = 0, py = 0, acc = 0, running = false, last = 0, held = 0;
+
+  function spawn(x, y, n, burst) {
+    for (let k = 0; k < n; k++) {
+      if (parts.length >= MAX) parts.shift();
+      const a = burst ? Math.random() * Math.PI * 2 : (-Math.PI / 2 + (Math.random() - .5) * 2.2);
+      const sp = burst ? (120 + Math.random() * 260) : (40 + Math.random() * 120);
+      parts.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - (burst ? 60 : 20),
+        img: PETALS[(Math.random() * PETALS.length) | 0], s: 12 + Math.random() * 14,
+        r: Math.random() * 6.3, vr: (Math.random() - .5) * 7,
+        fl: Math.random() * 6.3, fs: 3 + Math.random() * 4,
+        t: 0, life: 1.6 + Math.random() * 1.2 });
+    }
+    if (!running) { running = true; last = performance.now(); requestAnimationFrame(tick); }
+  }
+
+  addEventListener("pointerdown", e => {
+    if (e.button > 0) return;
+    down = true; px = e.clientX; py = e.clientY; acc = 0;
+    spawn(px, py, reduce ? 5 : 16, true);
+  }, { passive: true });
+  addEventListener("pointermove", e => {
+    if (!down) return;
+    const nx = e.clientX, ny = e.clientY;
+    acc += Math.hypot(nx - px, ny - py);
+    while (acc > 9) { acc -= 9; const t = Math.random(); spawn(px + (nx - px) * t, py + (ny - py) * t, 1, false); }
+    px = nx; py = ny;
+  }, { passive: true });
+  ["pointerup", "pointercancel", "blur"].forEach(ev => addEventListener(ev, () => down = false));
+  addEventListener("scroll", () => { if (down && !fine) down = false; }, { passive: true }); // на телефоне прокрутка — не «рисование»
+
+  function tick(now) {
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    if (down) { held += dt; while (held > .045) { held -= .045; spawn(px, py, 1, false); } } else held = 0;
+    cx.setTransform(DPR, 0, 0, DPR, 0, 0); cx.clearRect(0, 0, W, H);
+    for (let i = parts.length - 1; i >= 0; i--) {
+      const p = parts[i]; p.t += dt;
+      if (p.t > p.life) { parts.splice(i, 1); continue; }
+      p.vx *= Math.pow(.25, dt); p.vy = p.vy * Math.pow(.35, dt) + 120 * dt;
+      p.fl += p.fs * dt;
+      p.x += (p.vx + Math.sin(p.fl) * 28) * dt; p.y += p.vy * dt; p.r += p.vr * dt;
+      const k = p.t / p.life, al = k < .1 ? k / .1 : 1 - Math.max(0, (k - .55) / .45);
+      if (!p.img.complete || !p.img.naturalWidth) continue;
+      const w = p.s, h = w * p.img.naturalHeight / p.img.naturalWidth, flip = Math.cos(p.fl * .8);
+      cx.save(); cx.globalAlpha = al; cx.translate(p.x, p.y); cx.rotate(p.r); cx.scale(flip < 0 ? -1 : 1, .35 + .65 * Math.abs(flip));
+      cx.drawImage(p.img, -w / 2, -h / 2, w, h); cx.restore();
+    }
+    if (parts.length || down) requestAnimationFrame(tick); else { running = false; cx.clearRect(0, 0, W, H); }
+  }
+})();
+
+// Запрет ПКМ
+document.addEventListener('contextmenu', e => {
+  e.preventDefault();
+});
+
+// Запрет копирования
+document.addEventListener('copy', e => {
+  e.preventDefault();
+});
+
+// Запрет горячих клавиш
+document.addEventListener('keydown', e => {
+
+  if (
+    (
+      e.ctrlKey &&
+      ['c', 'u', 's', 'a'].includes(e.key.toLowerCase())
+    ) ||
+    e.key === 'F12'
+  ) {
+    e.preventDefault();
+  }
+});
+
+// ===== Шапка, полоса прогресса, появление блоков =====
+(() => {
+  const root = document.documentElement;
+  root.classList.add('js');
+
+  const bar = document.createElement('div');
+  bar.className = 'scroll-progress';
+  bar.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(bar);
+
+  const header = document.querySelector('.site-header');
+  const update = () => {
+    // шапка той же ширины, что и страница, даже если её сжала боковая панель
+    header.style.setProperty('--page-w', document.body.clientWidth + 'px');
+    const max = root.scrollHeight - innerHeight;
+    bar.style.setProperty('--p', max > 0 ? (scrollY / max).toFixed(4) : 0);
+    header.classList.toggle('scrolled', scrollY > 40);
+  };
+  addEventListener('scroll', update, { passive: true });
+  addEventListener('resize', update);
+  addEventListener('load', update);
+  if ('ResizeObserver' in window) new ResizeObserver(update).observe(document.body);
+  update();
+
+  const items = document.querySelectorAll('.fifth-columns .column');
+  items.forEach(el => el.classList.add('reveal'));
+  if (!('IntersectionObserver' in window)) { items.forEach(el => el.classList.add('is-in')); return; }
+  const io = new IntersectionObserver(entries => {
+    let n = 0;
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      const el = e.target;
+      el.style.transitionDelay = (n++ * 90) + 'ms';
+      el.classList.add('is-in');
+      io.unobserve(el);
+      setTimeout(() => { el.style.transitionDelay = ''; }, 1700);
+    });
+  }, { threshold: 0.15 });
+  items.forEach(el => io.observe(el));
+})();
+
+
+</script>
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const rnd = (a, b) => a + Math.random() * (b - a);
+const caps = t => t;
+// запускает рисование, только пока сцена на экране
+function live(el, frame) {
+  let on = false, last = 0;
+  const tick = now => { if (!on) return; const dt = Math.min(.05, (now - last) / 1000); last = now; if (el.clientWidth) frame(dt, now / 1000); requestAnimationFrame(tick); };
+  new IntersectionObserver(e => { const v = e[e.length - 1].isIntersecting; if (v && !on) { on = true; last = performance.now(); requestAnimationFrame(tick); } on = v; }).observe(el);
+}
+const fit = cv => { const d = Math.min(devicePixelRatio || 1, 1.5), w = Math.round(cv.clientWidth * d), h = Math.round(cv.clientHeight * d); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; return true; } return false; };
+const at = (e, el) => { const r = el.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
+
+/* ===== Главы: снимок открывает страницу ===== */
+const parts = [...document.querySelectorAll('.part')], list = $('list'), one = $('one'); let cur = -1, listY = 0;
+function openPart(n, push) {
+  if (cur < 0) listY = scrollY;
+  cur = (n + parts.length) % parts.length;
+  parts.forEach((p, i) => p.hidden = i !== cur); list.hidden = true; one.hidden = false;
+  one.classList.remove('open'); void one.offsetWidth; one.classList.add('open');
+  if (push) history[location.hash ? 'replaceState' : 'pushState'](null, '', '#' + (cur + 1));
+  const y = one.getBoundingClientRect().top + scrollY - 96; scrollTo({ top: Math.max(0, y), behavior: 'instant' });
+  parts[cur].querySelector('h2').focus({ preventScroll: true });
+}
+function closePart() { if (cur < 0) return; const n = cur; cur = -1; one.hidden = true; list.hidden = false; scrollTo({ top: listY, behavior: 'instant' }); document.querySelectorAll('.snap')[n].focus({ preventScroll: true }); }
+const sync = () => { const n = parseInt(location.hash.slice(1), 10); if (n >= 1 && n <= parts.length) { if (n - 1 !== cur) openPart(n - 1); } else closePart(); };
+document.querySelectorAll('.snap').forEach((b, i) => b.addEventListener('click', () => openPart(i, true)));
+$('back').addEventListener('click', () => { history.replaceState(null, '', location.pathname + location.search); closePart(); });
+$('prev').addEventListener('click', () => openPart(cur - 1, true)); $('next').addEventListener('click', () => openPart(cur + 1, true));
+addEventListener('popstate', sync); addEventListener('hashchange', sync);
+
+/* ===== Книга: краткие сведения. Чтобы поменять текст, правьте строки ниже ===== */
+const PAGES = [
+  { art: 1, paper: 1, title: 'Международные магические организации', a: 'Несмотря на культурные различия, большинство стран придерживается общих норм, регулирующих использование магии, защиту разумных существ и поддержание международной безопасности.', b: 'В современном мире большинство магических учреждений имеет международный статус. Это позволяет сохранять единые стандарты законодательства и сотрудничества между странами.' },
+  { art: 2, paper: 2, title: 'Правовая система и магические законы', a: 'Несмотря на различия между государствами, существует ряд законов, обязательных для исполнения на всей территории магического мира.', b: 'Международный магический кодекс регулирует использование магии и защищает права как разумных рас, так и магических существ.' },
+  { art: 3, paper: 3, title: 'Ключевые исторические события', a: 'История мира знает немало конфликтов, оказавших влияние на современное устройство общества.', b: 'Именно они сформировали существующие законы, границы государств и отношения между народами.' },
+];
+const book = $('book'), pager = $('pager'); let page = 0, turning = false;
+const L = p => `<div class="page-l"><img src="Государство и история/карта ${p.art}.webp" alt=""></div>`;
+const R = p => `<div class="page-r p${p.paper}" style="background-image:url('Государство и история/страница ${p.paper}.webp')"><div class="in"><h3>${p.title}</h3><div class="pt"><img src="Государство и история/цифра 1 ${p.paper}.webp" alt="1"><span>${p.a}</span></div><div class="pt"><span>${p.b}</span><img src="Государство и история/цифра 2 ${p.paper}.webp" alt="2"></div></div></div>`;
+const wide = () => getComputedStyle(book.firstChild).gridTemplateColumns.split(' ').length > 1;
+function lay(l, r) { book.innerHTML = `<div class="spread">${L(PAGES[l])}${R(PAGES[r])}</div>`; }
+function mark() { [...pager.children].forEach((b, i) => b.setAttribute('aria-current', i === page)); }
+function open(n) {
+  n = (n + PAGES.length) % PAGES.length; if (n === page || turning) return;
+  const old = page, fwd = n > old && !(old === 0 && n === PAGES.length - 1) || (old === PAGES.length - 1 && n === 0); page = n; mark();
+  if (!wide() || calm) { lay(n, n); book.firstChild.classList.add('swap'); return; }
+  turning = true; lay(fwd ? old : n, fwd ? n : old);
+  const leaf = document.createElement('div'); leaf.className = 'leaf ' + (fwd ? 'fwd' : 'back');
+  leaf.innerHTML = fwd ? R(PAGES[old]) + L(PAGES[n]) : R(PAGES[n]) + L(PAGES[old]); book.append(leaf);
+  const done = () => { if (!turning) return; turning = false; lay(n, n); };
+  leaf.addEventListener('animationend', done); setTimeout(done, 1500);
+}
+PAGES.forEach((p, i) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', p.title); b.addEventListener('click', () => open(i)); pager.append(b); [`карта ${p.art}`, `страница ${p.paper}`].forEach(s => { new Image().src = `Государство и история/${s}.webp`; }); });
+lay(0, 0); mark();
+let sx = 0, sy = 0;
+book.addEventListener('pointerdown', e => { sx = e.clientX; sy = e.clientY; });
+book.addEventListener('click', e => { const d = e.clientX - sx; if (Math.abs(d) > 40) return open(page + (d < 0 ? 1 : -1)); const r = book.getBoundingClientRect(); open(page + (wide() && e.clientX < r.left + r.width / 2 ? -1 : 1)); });
+book.addEventListener('touchend', e => { const t = e.changedTouches[0], d = t.clientX - sx; if (Math.abs(d) > 45 && Math.abs(d) > Math.abs(t.clientY - sy) * 1.4) { e.preventDefault(); open(page + (d < 0 ? 1 : -1)); } });
+
+const DIR = 'Государство и история/';
+const petalPic = new Image(); petalPic.src = 'Главная/курсор/petal1.png';
+/* ===== Мадолы: отсчитать сумму ===== */
+const purse = $('purse'), mc = $('pursecv'), mg = mc.getContext('2d'), coinPic = new Image(), notePic = new Image(); coinPic.src = DIR + 'мадол.webp'; notePic.src = DIR + 'страница 1.webp';
+const MONEY = [[1, .15], [2, .17], [5, .19], [10, .215], [20, 0], [500, 0]]; let lying = [], goal = 0, sum = 0, paid = false;
+const many = (n, a, b, c) => { const d = n % 100, u = n % 10; return n + ' ' + (d > 10 && d < 20 ? c : u === 1 ? a : u > 1 && u < 5 ? b : c); }, mad = n => many(n, 'мадол', 'мадола', 'мадолов');
+const msay = t => { $('pursesay').textContent = t; };
+function ask() { sum = 0; paid = false; lying = []; goal = Math.random() < .3 ? 500 + Math.floor(rnd(1, 60)) : Math.floor(rnd(7, 90)); msay(`Отсчитайте ровно ${mad(goal)}. На столе пусто`); }
+function putMoney(v, s) {
+  if (paid) return ask(); sum += v; const n = v >= 20, k = lying.length;
+  lying.push({ v, s, n, x: rnd(.16, .84), y0: -.3, y: rnd(n ? .2 : .32, .8), r: rnd(-.5, .5), t: 0, spin: rnd(-3, 3) }); if (k > 34) lying.splice(0, 1);
+  if (sum === goal) { paid = true; msay(`Ровно ${mad(goal)}, то есть ${many(goal, 'фунт', 'фунта', 'фунтов')}. Коснитесь стола, чтобы повторить`); } else if (sum > goal) { msay(`На столе ${sum}, это слишком много. Коснитесь стола, чтобы забрать деньги`); } else msay(`Нужно ${goal}, на столе ${sum}`);
+}
+MONEY.forEach(([v, s]) => { const b = document.createElement('button'); b.type = 'button'; b.className = v >= 20 ? 'note' : ''; b.innerHTML = `<i><u>${v}</u></i>`; b.setAttribute('aria-label', `${v >= 20 ? 'Банкнота' : 'Монета'} ${v}`); b.addEventListener('click', () => putMoney(v, s)); $('money').append(b); });
+purse.addEventListener('click', () => { if (paid || sum > goal) ask(); }); ask();
+live(purse, dt => {
+  fit(mc); const W = mc.width, H = mc.height; mg.clearRect(0, 0, W, H); if (!coinPic.naturalWidth) return;
+  for (const p of lying) {
+    p.t = Math.min(1, p.t + dt * (p.n ? 1.1 : 2.3)); const k = p.t, e = p.n ? 1 - Math.pow(1 - k, 3) : k < .72 ? (k / .72) ** 2 : 1 - .1 * Math.sin((k - .72) / .28 * Math.PI), x = p.x * W + (p.n ? Math.sin(k * 7) * (1 - k) * W * .08 : 0), y = (p.y0 + (p.y - p.y0) * e) * H;
+    mg.save(); mg.translate(x, y); mg.rotate(p.r + (1 - k) * p.spin); mg.shadowColor = 'rgba(30,16,6,.6)'; mg.shadowBlur = W * .012; mg.shadowOffsetY = W * .007;
+    if (p.n) { const w = W * .34, h = w * .5; mg.drawImage(notePic, 60, 60, 792, 396, -w / 2, -h / 2, w, h); mg.shadowColor = 'transparent'; mg.strokeStyle = 'rgba(95,55,25,.55)'; mg.lineWidth = W * .002; mg.strokeRect(-w * .46, -h * .42, w * .92, h * .84); mg.fillStyle = v2(p.v); mg.textAlign = 'center'; mg.textBaseline = 'middle'; mg.font = `${w * .24}px Constantine, serif`; mg.fillText(p.v, 0, -h * .06); mg.font = `${w * .07}px Anticva, serif`; mg.fillText('мадолов', 0, h * .27); }
+    else { const s = p.s * W; mg.drawImage(coinPic, -s / 2, -s / 2, s, s); mg.shadowColor = 'transparent'; mg.textAlign = 'center'; mg.textBaseline = 'middle'; mg.font = `${s * (p.v > 9 ? .34 : .42)}px Constantine, serif`; mg.fillStyle = '#efd79a'; mg.fillText(p.v, s * .008, s * .03); mg.fillStyle = '#57390f'; mg.fillText(p.v, 0, s * .018); }
+    mg.restore();
+  }
+});
+function v2(v) { return v > 100 ? '#6d1d17' : '#33502b'; }
+
+/* ===== Законы: вынести решение ===== */
+const CASES = [ // [случай, можно ли, какой закон (номер карточки), пояснение]
+  ['Ваш сосед по комнате оказался оборотнем.', 1, 4, 'Ликантропия не преступление. Но в полнолуние нужны меры безопасности.'],
+  ['Маг научился превращаться в кота и никому об этом не сказал.', 0, 6, 'Каждый анимаг обязан пройти государственную регистрацию.'],
+  ['Лекарь варит Эликсир Жизни, чтобы спасти умирающего друга.', 0, 0, 'Запрещено без исключений. Наказание — пожизненное заключение в Азкабане.'],
+  ['Немаг требует в суде тех же прав, что есть у магов.', 1, 2, 'Гражданские права не зависят от магического потенциала.'],
+  ['На рынке из-под полы продают коготь дракона.', 0, 1, 'Торговля органами драконов — особо тяжкое преступление.'],
+  ['Коллекционер держит в подвале акромантула. Лицензии у него нет.', 0, 5, 'Опасных существ можно содержать только со специальной лицензией.'],
+  ['Исследователь тайно создаёт существо, которым не может управлять.', 0, 3, 'Такие практики регулирует Министерство магии.'],
+];
+let order = [], caseN = 0, judged = false, rightN = 0;
+function nextCase() { if (!order.length) order = CASES.map((_, i) => i).sort(() => Math.random() - .5); caseN = order.pop(); judged = false; $('court').classList.remove('done'); $('caseText').textContent = CASES[caseN][0]; $('casesay').textContent = 'Законно или нет? Решать вам'; $('yes').textContent = 'Законно'; $('no').textContent = 'Нарушение'; document.querySelectorAll('#laws .card').forEach(c => c.classList.remove('lit')); }
+function judge(v) {
+  if (judged) return nextCase(); const c = CASES[caseN], ok = v === c[1]; judged = true; if (ok) rightN++;
+  const s = $('seal'); s.textContent = c[1] ? 'законно' : 'нарушение'; s.className = c[1] ? 'ok' : ''; $('court').classList.add('done');
+  $('casesay').textContent = (ok ? 'Верно. ' : 'Судья ошибся. ') + c[3]; $('yes').textContent = 'Дальше'; $('no').textContent = `Верных: ${rightN}`; document.querySelectorAll('#laws .card')[c[2]].classList.add('lit');
+}
+$('yes').addEventListener('click', () => judge(1)); $('no').addEventListener('click', () => judge(0)); nextCase();
+
+/* ===== История: три эпохи ===== */
+const era = $('era'), ec = $('eracv'), eg = ec.getContext('2d'), ERA = [['титаны', 'Коснитесь неба и ударьте Грозовым копьём'], ['король', 'Коснитесь, и дракон ответит огнём'], ['академия', 'Коснитесь неба, чтобы зажечь звёзды']];
+let eraN = 0, bolts = [], flash = 0, fires = [], stars = [], strikes = 0;
+const FIRE = [[90, 230, 70], [190, 255, 120], [40, 170, 60]].map(glowDot), GOLD = [[255, 220, 140], [170, 190, 255], [255, 255, 255]].map(glowDot);
+function glowDot(c) { const s = document.createElement('canvas'); s.width = s.height = 64; const g = s.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,255,240,1)'); r.addColorStop(.2, `rgba(${c},.8)`); r.addColorStop(1, `rgba(${c},0)`); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return s; }
+function setEra(n) { eraN = n; [...$('eras').children].forEach((b, i) => b.classList.toggle('on', i === n)); document.querySelectorAll('.eraText').forEach((e, i) => e.hidden = i !== n); const im = $('eraimg'); im.src = DIR + ERA[n][0] + '.webp'; im.classList.remove('in'); void im.offsetWidth; im.classList.add('in'); $('erasay').textContent = ERA[n][1]; bolts = []; fires = []; stars = []; flash = 0; strikes = 0; im.style.filter = ''; }
+[...$('eras').children].forEach((b, i) => b.addEventListener('click', () => setEra(i)));
+function bolt(x, y) { const pts = [[x + rnd(-.12, .12), -.02]]; const n = 11; for (let i = 1; i <= n; i++) { const k = i / n; pts.push([pts[0][0] + (x - pts[0][0]) * k + (i < n ? rnd(-.045, .045) : 0), y * k]); } const br = []; for (let i = 3; i < n; i += 2) if (Math.random() < .7) { let [a, b] = pts[i]; const l = [[a, b]], d = rnd(-1, 1) > 0 ? 1 : -1; for (let j = 0; j < 4; j++) { a += d * rnd(.012, .045); b += rnd(.02, .06); l.push([a, b]); } br.push(l); } bolts.push({ pts, br, t: 0 }); }
+era.addEventListener('pointerdown', e => {
+  const [x, y] = at(e, era);
+  if (eraN === 0) { bolt(x, Math.max(.3, y)); flash = 1; strikes++; if (strikes === 5) $('erasay').textContent = 'Титаны повержены и заточены в Тартаре'; }
+  if (eraN === 1) for (let i = 0; i < 110; i++) { const a = rnd(0, 6.3), v = rnd(.05, .55); fires.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - .12, t: 0, life: rnd(.6, 1.7), s: rnd(.012, .045), c: FIRE[Math.floor(rnd(0, 3))] }); }
+  if (eraN === 2) { stars.push({ x, y: y * .8, s: rnd(.012, .026), w: rnd(0, 6), c: GOLD[Math.floor(rnd(0, 3))] }); for (let i = 0; i < 26; i++) { const a = rnd(0, 6.3), v = rnd(.03, .2); fires.push({ x, y: y * .8, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 0, life: rnd(.6, 1.6), s: rnd(.005, .014), c: GOLD[Math.floor(rnd(0, 3))] }); } if (stars.length === 7) $('erasay').textContent = 'Семь звёзд, по одной на каждое общежитие'; if (stars.length > 60) stars.shift(); }
+});
+live(era, (dt, t) => {
+  fit(ec); const W = ec.width, H = ec.height; eg.clearRect(0, 0, W, H); eg.globalCompositeOperation = 'lighter'; flash = Math.max(0, flash - dt * 1.5);
+  if (eraN === 0) { if (!calm && Math.random() < dt * .22) { bolt(rnd(.05, .95), rnd(.35, .7)); flash = .6; } $('eraimg').style.filter = `brightness(${1.15 + flash * 2.1})`; }
+  bolts = bolts.filter(b => (b.t += dt) < .5);
+  for (const b of bolts) { const a = (1 - b.t / .5) * (Math.sin(b.t * 60) > -.4 ? 1 : .35); eg.lineJoin = 'round'; for (const [w, c] of [[.026, 'rgba(120,110,255,.16)'], [.01, 'rgba(180,180,255,.45)'], [.0035, '#fff']]) { eg.globalAlpha = a; eg.strokeStyle = c; [b.pts, ...b.br].forEach((l, i) => { eg.lineWidth = w * W * (i ? .5 : 1); eg.beginPath(); l.forEach(([x, y], j) => j ? eg.lineTo(x * W, y * H) : eg.moveTo(x * W, y * H)); eg.stroke(); }); } }
+  if (eraN === 1 && !calm) for (let i = 0; i < 3; i++) fires.push({ x: rnd(-.02, 1.02), y: 1.04, vx: rnd(-.03, .03), vy: rnd(-.42, -.14), t: 0, life: rnd(.6, 1.5), s: rnd(.02, .055), c: FIRE[Math.floor(rnd(0, 3))] });
+  fires = fires.filter(p => (p.t += dt) < p.life); for (const p of fires) { p.x += (p.vx + Math.sin(p.t * 5 + p.s * 300) * .03) * dt; p.y += p.vy * dt; const k = p.t / p.life, s = p.s * W * (1 - k * .55); eg.globalAlpha = (1 - k) * .8; eg.drawImage(p.c, p.x * W - s, p.y * H - s, s * 2, s * 2); }
+  for (const p of stars) { const s = p.s * W * (1 + .22 * Math.sin(t * 2.4 + p.w)); eg.globalAlpha = .9; eg.drawImage(p.c, p.x * W - s, p.y * H - s, s * 2, s * 2); }
+  eg.globalAlpha = 1; eg.globalCompositeOperation = 'source-over';
+});
+document.querySelectorAll('.secret').forEach(b => { const f = () => b.setAttribute('aria-expanded', b.classList.toggle('open')); b.addEventListener('click', f); b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); f(); } }); });
+
+/* ===== Организации: кот министра ===== */
+const cat = $('cat'), kc = $('catcv'), kg = kc.getContext('2d'), EYES = [[.3933, .6478], [.4943, .6458]]; let lookX = 0, lookY = 0, shut = 0, purr = 0, blink = 3, strokes = 0, seenCat = -1e9, hearts = [];
+const ksay = t => { if ($('catsay').textContent !== t) $('catsay').textContent = t; };
+const nearCat = (x, y) => Math.hypot((x - .45) / .24, (y - .68) / .2) < 1; let kx = 0, ky = 0;
+function pet(e) {
+  const [x, y] = at(e, cat); seenCat = performance.now(); lookX = Math.max(-1, Math.min(1, (x - .445) * 3)); lookY = Math.max(-1, Math.min(1, (y - .645) * 3));
+  if (nearCat(x, y)) { const d = Math.min(.1, Math.hypot(x - kx, y - ky)); strokes += d; purr = Math.min(1, purr + d * 2.4); if (d > .01 && Math.random() < .25) hearts.push({ x, y, vx: rnd(-.05, .05), vy: rnd(-.16, -.07), t: 0, life: rnd(1, 1.9), s: rnd(.03, .05), r: rnd(0, 6) }); }
+  [kx, ky] = [x, y];
+}
+cat.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || e.buttons) pet(e); }); cat.addEventListener('pointerdown', e => { [kx, ky] = at(e, cat); pet(e); if (nearCat(kx, ky)) { purr = Math.min(1, purr + .34); strokes += .25; } });
+live(cat, (dt, t) => {
+  fit(kc); const W = kc.width, H = kc.height; kg.clearRect(0, 0, W, H); purr = Math.max(0, purr - dt * .3); blink -= dt; if (blink < -.16) blink = rnd(2, 6);
+  if (performance.now() - seenCat > 4000) { lookX += (Math.sin(t * .6) * .7 - lookX) * dt * 2; lookY += (0 - lookY) * dt; }
+  shut += (Math.max(purr > .3 ? 1 : 0, blink < 0 ? 1 : 0) - shut) * Math.min(1, dt * 14); const shake = purr > .3 && !calm ? Math.sin(t * 95) * W * .0011 : 0; $('catimg').style.transform = `translateX(${shake}px)`;
+  for (const [ex, ey] of EYES) {
+    const x = ex * W + shake, y = ey * H, rx = W * .0245, ry = W * .0155; kg.fillStyle = '#2b2a2c'; kg.beginPath(); kg.ellipse(x, y, rx * 1.16, ry * 1.32, 0, 0, 7); kg.fill();
+    const o = 1 - shut; kg.save(); kg.beginPath(); kg.ellipse(x, y - ry * .55, rx, Math.max(.01, ry * 1.55 * o), 0, 0, Math.PI); kg.clip(); kg.fillStyle = '#f2db1a'; kg.fillRect(x - rx, y - ry, rx * 2, ry * 3); kg.fillStyle = 'rgba(150,110,0,.35)'; kg.fillRect(x - rx, y - ry, rx * 2, ry * .75); kg.fillStyle = '#0b0a0a'; kg.beginPath(); kg.ellipse(x + lookX * rx * .55, y - ry * .1 + lookY * ry * .35, rx * .15, ry * .85, 0, 0, 7); kg.fill(); kg.restore();
+    kg.strokeStyle = '#080808'; kg.lineWidth = W * .0042; kg.lineCap = 'round'; kg.beginPath(); if (o > .3) { kg.moveTo(x - rx * 1.12, y - ry * .55); kg.lineTo(x + rx * 1.12, y - ry * .55); } else kg.arc(x, y - ry * .95, rx * 1.05, .5, Math.PI - .5); kg.stroke();
+  }
+  hearts = hearts.filter(p => (p.t += dt) < p.life); for (const p of hearts) { p.x += p.vx * dt; p.y += p.vy * dt; const k = p.t / p.life, s = p.s * W; kg.save(); kg.globalAlpha = 1 - k; kg.translate(p.x * W, p.y * H); kg.rotate(p.r + k); if (petalPic.naturalWidth) kg.drawImage(petalPic, -s / 2, -s / 2, s, s); kg.restore(); }
+  ksay(strokes > 6 ? 'Мур. Ваше заявление рассмотрят вне очереди' : purr > .3 ? 'Кот закрыл глаза. Кажется, он вас одобряет' : strokes > .5 ? 'Министр делает вид, что ничего не заметил' : 'Приём граждан. Погладьте кота министра');
+});
+
+/* ===== «Фидес»: девиз открывает хранилище ===== */
+const LOCK = [['Честность открывает…', 'путь', ['двери', 'путь', 'сейфы']], ['Жадность приводит к…', 'утрате', ['богатству', 'власти', 'утрате']], ['То, что доверено «Фидесу», принадлежит лишь своему…', 'владельцу', ['владельцу', 'хранителю', 'банку']]];
+const vault = $('vault'), vc = $('vaultcv'), vg = vc.getContext('2d'); let lock = 0, gold = [], vb = .22;
+function ring() {
+  const box = $('words'); box.innerHTML = ''; if (lock === LOCK.length) { $('vaultsay').textContent = 'Личность подтверждена. Хранилище открыто'; const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Закрыть хранилище'; b.addEventListener('click', () => { lock = 0; ring(); }); box.append(b); return; }
+  $('vaultsay').textContent = LOCK[lock][0]; LOCK[lock][2].forEach(w => { const b = document.createElement('button'); b.type = 'button'; b.textContent = w; b.addEventListener('click', () => { if (w === LOCK[lock][1]) { lock++; ring(); if (lock === LOCK.length) for (let i = 0; i < 90; i++) gold.push({ x: rnd(.35, .65), y: .52, vx: rnd(-.42, .42), vy: rnd(-1.15, -.4), t: 0, life: rnd(1.6, 3), s: rnd(.03, .06), w: rnd(0, 6) }); } else { lock = 0; vault.classList.remove('no'); void vault.offsetWidth; vault.classList.add('no'); ring(); $('vaultsay').textContent = 'Неверно. Охранные чары насторожились. ' + LOCK[0][0]; } }); box.append(b); });
+}
+ring();
+live(vault, (dt, t) => {
+  fit(vc); const W = vc.width, H = vc.height; vg.clearRect(0, 0, W, H); vb += ([.36, .55, .8, 1.3][lock] - vb) * Math.min(1, dt * 3); $('vaultimg').style.filter = `brightness(${vb.toFixed(3)})`;
+  if (lock === 3) { vg.globalCompositeOperation = 'lighter'; const s = W * (.24 + .02 * Math.sin(t * 2)); vg.globalAlpha = .55; vg.drawImage(GOLD[0], W * .52 - s, H * .44 - s, s * 2, s * 2); vg.globalCompositeOperation = 'source-over'; vg.globalAlpha = 1; }
+  gold = gold.filter(p => (p.t += dt) < p.life); for (const p of gold) { p.vy += 1.25 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.w += dt * 7; const s = p.s * W; vg.save(); vg.globalAlpha = Math.min(1, (p.life - p.t) * 2); vg.translate(p.x * W, p.y * H); vg.scale(Math.cos(p.w) || .05, 1); if (coinPic.naturalWidth) vg.drawImage(coinPic, -s / 2, -s / 2, s, s); vg.restore(); }
+});
+for (const el of [purse, era, cat, vault]) el.addEventListener('pointerdown', e => e.stopPropagation());
+setEra(0); sync();
+})();
+</script>
+</body>
+</html>
