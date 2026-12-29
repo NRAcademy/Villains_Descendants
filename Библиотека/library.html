@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#000000" />
+<title>VILLAINS DESCENDANTS — Библиотекарь</title>
+<style>
+@font-face { font-family: 'AmericanaTOT'; src: url('../Главная/шрифты/AmericanaTOT.otf') format('opentype'); }
+@font-face { font-family: 'Anticva'; src: url('../Главная/шрифты/Anticva.otf') format('opentype'); }
+@font-face { font-family: 'Constantine'; src: url('../Главная/шрифты/Constantine.ttf') format('truetype'); }
+
+:root { --ease: cubic-bezier(.22, .8, .2, 1); --wine: #883a3a; --ink: #3e3832; }
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  min-height: 100%; background: #000; scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%; scrollbar-width: thin; scrollbar-color: #4a2020 #000;
+}
+body {
+  margin: 0; min-height: 100%; background: #000; color: #fff;
+  font-family: 'AmericanaTOT', sans-serif; overflow-x: clip;
+  -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
+}
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: #000; }
+::-webkit-scrollbar-thumb { background: #4a2020; border-radius: 8px; }
+::-webkit-scrollbar-thumb:hover { background: var(--wine); }
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; text-decoration: none; }
+a, button, .fifth-columns li { cursor: url("../Главная/курсор/custom-cursor.png") 0 0, auto !important; }
+a:focus-visible, button:focus-visible { outline: 1px solid rgba(255,255,255,.85); outline-offset: 6px; }
+.menu a:focus-visible { outline-color: var(--ink); }
+
+/* ---- курсор-перо и лепестки ---- */
+#cursor { position: fixed; left: 0; top: 0; width: 60px; height: 60px; pointer-events: none; z-index: 99999999; will-change: transform; display: none; }
+#petals { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 99999998; }
+@media (hover: hover) and (pointer: fine) {
+  html.cursor-on, html.cursor-on * { cursor: none !important; }
+  html.cursor-on #cursor { display: block; }
+}
+
+/* ---- полоса прогресса ---- */
+.scroll-progress {
+  position: fixed; top: 0; left: 0; width: 100%; height: 3px; z-index: 1100;
+  transform: scaleX(var(--p, 0)); transform-origin: 0 50%; pointer-events: none;
+  background: linear-gradient(90deg, var(--wine), #e8d9c4); box-shadow: 0 0 10px rgba(136, 58, 58, .8);
+}
+
+/* ==== ШАПКА (как на главной) ==== */
+.site-header {
+  position: fixed; top: 0; left: 0; width: var(--page-w, 100%); z-index: 1000; container: bar / inline-size;
+  background: rgba(1, 1, 1, .777);
+  transition: background .45s, box-shadow .45s;
+}
+.site-header.scrolled {
+  background: rgba(1,1,1,.86);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 1px 0 rgba(255,255,255,.07), 0 10px 30px rgba(0,0,0,.5);
+}
+.header-inner { width: 100%; height: 2.3cm; transition: height .45s var(--ease); padding: 0 6cm 0 4cm; display: flex; justify-content: flex-end; align-items: center; gap: 80px; }
+.site-header.scrolled .header-inner { height: 1.75cm; }
+.header-link { position: relative; font-family: 'Anticva', 'Constantine', serif; font-size: 24px; transition: .3s; }
+.header-link:hover { text-shadow: 0 0 10px white; }
+.header-link::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -6px; height: 1px; background: currentColor;
+  transform: scaleX(0); transform-origin: left; transition: transform .4s var(--ease);
+}
+.header-link:hover::after { transform: scaleX(1); }
+
+/* Вёрстка зависит от реальной ширины страницы, а не окна:
+   работает и на телефоне, и когда страницу сжимает боковая панель браузера */
+.page { container: page / inline-size; overflow-x: clip; }
+
+/* ==== СТОЛ И ЛИСТ, как в «Клубах» и «Занятых ролях» ==== */
+@font-face { font-family: "Gangitem"; src: url("../Главная/шрифты/Gangitem.ttf") format("truetype"); }
+.menu { position: relative; color: #2f2a27; }
+/* стол с бумагами */
+.desk { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.desk::before { content: ""; position: absolute; inset: 0; background: url("../Роли/стол.webp") 50% 0 / auto 940px no-repeat; }
+.desk::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(0,0,0,.5), rgba(0,0,0,.05) 260px, rgba(0,0,0,.2) 420px, #000 98%), radial-gradient(120% 70% at 50% 25%, transparent 35%, #000 95%); }
+.desk { max-height: 940px; }
+.stage { position: relative; min-height: calc(100vh - 170px); min-height: calc(100svh - 170px); padding: 112px 24px 34px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+
+[hidden] { display: none !important; }
+.stage { justify-content: flex-start; min-height: 100vh; }
+.hello { text-align: center; color: #fff; margin: 6px 0 30px; }
+.hello h1 { margin: 0; font: normal clamp(33px, 7.4cqw, 72px) / 1.05 'Constantine', serif; letter-spacing: -.045em; text-transform: uppercase; text-shadow: 0 0 10px rgba(255,255,255,.45), 0 0 24px rgba(255,255,255,.3); }
+.hello svg { display: block; width: min(480px, 80%); margin: 12px auto; filter: drop-shadow(0 0 4px rgba(255,255,255,.6)); }
+.hello p { margin: 0 auto; max-width: 760px; font: normal clamp(15px, 2.6cqw, 19px) / 1.4 'Anticva', 'Constantine', serif; }
+
+.sheet-back, .sheet-main { position: absolute; background: #cfc9c4 url("../Роли/бумага.webp") 50% 0 / 100% auto repeat-y; box-shadow: 0 18px 50px rgba(0,0,0,.65), 0 2px 6px rgba(0,0,0,.5); }
+.sheet-back { inset: 10px -13px -10px 15px; filter: brightness(.55); }
+.sheet-back.two { inset: 0 14px 4px -12px; filter: brightness(.7); }
+.sheet-main { inset: 0; }
+.sheet-main::before { content: ""; position: absolute; inset: 14px; border: 1px solid rgba(60,45,38,.45); outline: 1px solid rgba(60,45,38,.2); outline-offset: -5px; }
+.book { position: relative; width: 100%; max-width: 1140px; }
+.book-in { position: relative; padding: 38px 44px 44px; }
+
+/* снимки глав */
+.wall { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 34px 26px; margin: 34px 0 0; padding: 0; list-style: none; }
+.snap { position: relative; display: block; width: 100%; padding: 10px 10px 13px; border: 0; background: #f1ede7; color: #2f2825; text-align: left; box-shadow: 0 10px 22px rgba(0,0,0,.36), 0 1px 3px rgba(0,0,0,.3); transition: transform .45s var(--ease), box-shadow .45s; }
+.wall li:nth-child(3n+1) .snap { transform: rotate(-1.4deg); } .wall li:nth-child(3n+2) .snap { transform: rotate(.9deg); } .wall li:nth-child(3n) .snap { transform: rotate(-.5deg); }
+.snap::before { content: ""; position: absolute; z-index: 1; left: 50%; top: -13px; width: 92px; height: 26px; margin-left: -46px; background: rgba(214,204,194,.78); box-shadow: 0 1px 3px rgba(0,0,0,.18); transform: rotate(-2deg); }
+.snap img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.snap b { display: block; margin: 12px 4px 4px; font: normal 21px / 1.1 'Anticva', 'Constantine', serif; color: #8a2f27; }
+.snap small { display: block; margin: 0 4px; font: normal 14px / 1.25 'Anticva', 'Constantine', serif; color: #5a4a42; }
+@media (hover: hover) { .wall li .snap:hover { transform: rotate(0) translateY(-6px) scale(1.015); box-shadow: 0 20px 34px rgba(0,0,0,.45); } }
+.snap:focus-visible { outline: 2px solid #8a2f27; outline-offset: 3px; }
+
+/* ---- страница главы ---- */
+.book.open { animation: open .6s var(--ease) both; }
+@keyframes open { from { opacity: 0; transform: translateY(36px); } to { opacity: 1; transform: none; } }
+.bar { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 26px; }
+.bar button { height: 40px; padding: 0 16px; border: 1px solid rgba(70,50,42,.55); background: rgba(226,219,212,.7); color: #4a3c35; font: normal 15px 'Anticva', 'Constantine', serif; transition: background .3s, color .3s; }
+@media (hover: hover) { .bar button:hover { background: #7c2a24; color: #fff; } }
+.bar div { display: flex; gap: 8px; }
+.club { display: grid; grid-template-columns: 47% 1fr; gap: 34px 38px; align-items: start; }
+.club-photo { position: relative; padding: 11px 11px 34px; background: #f1ede7; box-shadow: 0 14px 30px rgba(0,0,0,.45); transform: rotate(-1.8deg); }
+.club-photo img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.clip { position: absolute; z-index: 2; left: 9%; top: -18px; width: 17px; height: 54px; border: 3px solid #8d8681; border-radius: 9px; transform: rotate(6deg); box-shadow: 1px 2px 3px rgba(0,0,0,.45); }
+.clip::after { content: ""; position: absolute; inset: 6px 1px 8px; border: 2.5px solid #8d8681; border-radius: 6px; }
+.club h2 { position: relative; z-index: 1; width: fit-content; max-width: 104%; margin: -26px 0 18px -10px; padding: 11px 44px 12px 22px; transform: rotate(-1deg); font: normal clamp(23px, 4.6cqw, 35px) / 1.04 'Anticva', 'Constantine', serif; color: #7c2a24; background: linear-gradient(100deg, #cbb9a9, #e6dacd 45%, #d3c3b4); clip-path: polygon(0 0, 95% 0, 100% 50%, 95% 100%, 0 100%); }
+.plate { margin-top: 8px; padding: 10px 18px; background: linear-gradient(90deg, rgba(120,106,98,.42), rgba(226,219,212,.95) 6%, rgba(226,219,212,.8) 92%, rgba(120,106,98,.25)); box-shadow: 0 3px 8px rgba(0,0,0,.25); font: normal 17px / 1.25 'Anticva', 'Constantine', serif; color: #3a322e; }
+.plate small { display: block; margin-bottom: 2px; font: normal 13px / 1.2 'Anticva', 'Constantine', serif; color: #8a2f27; }
+.cards { display: grid; gap: 14px; }
+.card { position: relative; padding: 13px 24px 16px 30px; background: linear-gradient(120deg, rgba(196,188,182,.75), rgba(232,228,223,.8) 60%, rgba(205,197,191,.7)); border: 1px solid rgba(70,55,48,.35); border-bottom-color: rgba(50,38,33,.7); box-shadow: 0 4px 9px rgba(0,0,0,.25); }
+.card::before { content: ""; position: absolute; left: 9px; top: 8px; bottom: 8px; width: 4px; border: solid rgba(80,55,48,.5); border-width: 0 1px; }
+.card::after { content: "✦"; position: absolute; left: -9px; top: -13px; font: 21px/1 serif; color: #a04a40; text-shadow: 0 1px 2px rgba(0,0,0,.35); }
+.card h3 { margin: 0 0 7px; font: normal 19px / 1.2 'Anticva', 'Constantine', serif; color: #2b2522; }
+.card p, .card li { margin: 0; font: normal 15.5px / 1.42 'Constantine', serif; color: #55433b; }
+.card ul { margin: 0; padding: 0; list-style: none; }
+.card li { position: relative; padding-left: 17px; } .card li + li { margin-top: 9px; }
+.card li::before { content: ""; position: absolute; left: 2px; top: .56em; width: 6px; height: 6px; border-radius: 50%; background: #a04a40; }
+.faces { display: flex; flex-wrap: wrap; gap: 10px 16px; margin-top: 7px; }
+.who { display: flex; align-items: center; gap: 9px; color: #2f2825; font: normal 16px / 1.1 'Anticva', 'Constantine', serif; }
+.who i { flex: 0 0 auto; width: 46px; height: 46px; display: grid; place-items: center; border-radius: 50%; overflow: hidden; color: #e8dcd0; font: normal 21px/1 'Anticva', 'Constantine', serif; background: radial-gradient(circle at 50% 35%, #6a4a42, #1d1413 80%); box-shadow: 0 0 0 2px #7d6a5c; transition: box-shadow .3s; }
+.who img { width: 100%; height: 100%; object-fit: cover; }
+@media (hover: hover) { a.who:hover { color: #8a2f27; } a.who:hover i { box-shadow: 0 0 0 3px #a04a40; } }
+
+/* ==== КОЛОНКИ (как на главной) ==== */
+.fifth-columns {
+  position: relative; width: calc(100% - 120px); max-width: 860px; margin: 24px auto 28px; padding: 20px 30px;
+  display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 60px;
+}
+.column { min-width: 0; text-align: left; }
+.column-title { font-family: "Anticva", serif; font-size: 14px; font-weight: 600; margin: 0 0 14px; color: var(--wine); }
+.fifth-columns ul { list-style: none; padding: 0; margin: 0; }
+.fifth-columns li, .creator-text { font-family: "Anticva", serif; font-size: 12px; color: #f0f0f0; transition: color .3s ease, transform .2s ease; }
+.fifth-columns li { margin-bottom: 5px; }
+.fifth-columns li a { display: block; }
+.fifth-columns li:hover, .creator-text:hover { color: var(--wine); transform: translateX(4px); }
+.help-row { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.coffin-icon { width: 18px; height: 18px; object-fit: contain; flex-shrink: 0; }
+.creator-text { line-height: 1; }
+.group-message-button {
+  display: inline-block; background: var(--wine); color: #fff; font-family: "Anticva", serif; font-size: 12px;
+  padding: 6px 12px; border-radius: 6px; transition: background .3s ease;
+}
+.group-message-button:hover { background: #aa4c4c; }
+
+/* ---- появление при прокрутке ---- */
+.js .reveal { opacity: 0; translate: 0 34px; transition: opacity 1s var(--ease), translate 1.1s var(--ease), filter .4s ease, transform .6s var(--ease); }
+.js .reveal.is-in { opacity: 1; translate: 0 0; }
+
+@container bar (max-width: 1100px) {
+  .header-inner { padding: 0 28px; gap: 36px; }
+  .header-link { font-size: 20px; }
+}
+@container bar (max-width: 900px) {
+  .header-inner { height: 60px; padding: 0 10px; gap: clamp(12px, 5cqw, 36px); justify-content: center; }
+  .site-header.scrolled .header-inner { height: 52px; }
+  .header-link { font-size: clamp(12px, 3.8cqw, 18px); padding: 12px 0; }
+  .header-link::after { bottom: 6px; }
+}
+
+/* ==== ПЛАНШЕТ И ТЕЛЕФОН: колонки ==== */
+@container page (max-width: 760px) {
+  .fifth-columns { column-gap: 12px; width: calc(100% - 20px); padding: 10px 8px; margin: 10px auto 18px; }
+  .column-title { font-size: 11.5px; margin-bottom: 8px; line-height: 1.15; }
+  .fifth-columns li, .creator-text, .group-message-button { font-size: 10px; }
+  .fifth-columns li { margin-bottom: 0; padding: 4px 0; line-height: 1.2; }
+  .fifth-columns li a { margin: -4px 0; padding: 4px 0; }
+  .help-row { gap: 6px; padding: 4px 0; margin-bottom: 6px; }
+  .coffin-icon { width: 15px; height: 15px; }
+  .group-message-button { padding: 6px 10px; border-radius: 5px; }
+}
+
+/* ==== ПЛАНШЕТ И ТЕЛЕФОН ==== */
+@container page (max-width: 900px) {
+  .stage { padding: 88px 12px 26px; }
+  .hello { margin-bottom: 22px; }
+  .sheet-back { inset: 6px -5px -7px 7px; } .sheet-back.two { inset: 0 7px 2px -5px; }
+  .sheet-main::before { inset: 7px; }
+  .book-in { padding: 24px clamp(17px, 4.6cqw, 32px) 28px; }
+  .kind { height: 40px; padding: 0 clamp(9px, 3.2cqw, 20px); font-size: clamp(13px, 3.8cqw, 16px); }
+  .wall { grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 28px 22px; margin-top: 30px; }
+  .rules { grid-template-columns: 1fr; margin-top: 34px; }
+  .club { grid-template-columns: 1fr; gap: 24px; }
+  .bar { margin-bottom: 24px; } .bar button { height: 38px; padding: 0 clamp(9px, 3cqw, 16px); font-size: clamp(12.5px, 3.6cqw, 15px); }
+  .bar button { white-space: nowrap; }
+  .club-photo { padding: 8px 8px 30px; } .clip { width: 13px; height: 42px; top: -13px; }
+  .card { padding: 11px 16px 14px 24px; } .card p, .card li { font-size: 14.5px; line-height: 1.38; }
+  .plate { font-size: 16px; padding: 9px 14px; }
+}
+/* на телефоне вместо слов — стрелки */
+@container page (max-width: 480px) {
+  .bar div button { width: 52px; padding: 0; } .bar div span { display: none; }
+  .bar div button::after { content: ""; display: block; width: 10px; height: 10px; margin: 0 auto; border: solid currentColor; border-width: 2px 2px 0 0; transform: translateX(-2px) rotate(45deg); }
+  .bar #prev::after { transform: translateX(2px) rotate(-135deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .js .reveal { opacity: 1; translate: none; transition: none; }
+  .book.open { animation: none; }
+  .dossier.open, .group.open { animation: none; }
+}
+
+/* ==== БИБЛИОТЕКАРЬ: начальная страница ==== */
+.desk { max-height: 1180px; } .desk::before { background: url("зал.webp") 50% 0 / cover no-repeat; } .desk::after { background: linear-gradient(to bottom, rgba(0,0,0,.62), rgba(0,0,0,.28) 300px, rgba(0,0,0,.5) 640px, #000 99%), radial-gradient(130% 80% at 50% 30%, transparent 35%, rgba(0,0,0,.85) 96%); }
+.kinds { display: flex; justify-content: center; flex-wrap: wrap; row-gap: 6px; }
+.kind { height: 44px; padding: 0 20px; border: 1px solid rgba(70,50,42,.55); margin-left: -1px; background: rgba(226,219,212,.7); color: #4a3c35; font: normal 16.5px 'Anticva', 'Constantine', serif; transition: background .3s, color .3s; } .kind.on { background: #7c2a24; color: #fff; } @media (hover: hover) { .kind:not(.on):hover { background: #f1ede7; } }
+.kind:focus-visible, .btn:focus-visible, .pass:focus-visible { outline: 2px solid #7c2a24; outline-offset: 2px; }
+.tab { margin-top: 34px; } .tab[hidden] { display: none; }
+.club { grid-template-columns: 44% 1fr; } .club h2 { outline: none; } .club-photo img { aspect-ratio: 16 / 10.5; }
+.ask { margin: 0 0 9px; font: normal 19px/1.2 'Anticva', 'Constantine', serif; color: #7c2a24; }
+.passes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
+.pass { position: relative; padding: 12px 16px 13px; border: 1px solid rgba(70,55,48,.4); background: linear-gradient(120deg, rgba(196,188,182,.6), rgba(236,232,227,.85) 60%, rgba(205,197,191,.6)); color: #2f2825; text-align: left; box-shadow: 0 3px 7px rgba(0,0,0,.2); transition: background .3s, color .3s, transform .3s var(--ease); }
+.pass b { display: block; font: normal 20px/1.1 'Anticva', 'Constantine', serif; } .pass small { display: block; margin-top: 4px; font: normal 14px/1.25 'Constantine', serif; color: #5d4a41; }
+.pass.on { background: #7c2a24; color: #fff; } .pass.on small { color: #f0dccf; } @media (hover: hover) { .pass:hover { transform: translateY(-2px); } }
+.btn { min-height: 46px; padding: 10px 24px 11px; border: 0; background: #7c2a24; color: #fff; font: normal 18px/1.15 'Anticva', 'Constantine', serif; box-shadow: 0 4px 10px rgba(0,0,0,.35); transition: background .3s, transform .3s var(--ease); } @media (hover: hover) { .btn:hover { background: #a3352c; transform: translateY(-2px); } } .btn.pale { background: #ddd2c7; color: #4a3c35; } @media (hover: hover) { .btn.pale:hover { background: #7c2a24; color: #fff; } }
+#start { width: 100%; min-height: 62px; font-size: 24px; }
+.gift { margin-top: 16px; display: flex; align-items: center; gap: 16px; padding: 13px 16px; } .gift img { flex: 0 0 auto; width: 58px; box-shadow: 0 4px 9px rgba(0,0,0,.45); transform: rotate(-5deg); } .gift div { flex: 1; min-width: 0; } .gift b { display: block; font: normal 17.5px/1.15 'Anticva', 'Constantine', serif; color: #8a2f27; } .gift span { display: block; margin-top: 4px; font: normal 14.5px/1.3 'Constantine', serif; color: #55433b; } .gift.card::before, .gift.card::after { display: none; } .gift .btn { min-height: 40px; padding: 8px 16px; font-size: 16px; }
+.speak { display: flex; justify-content: center; gap: 20px; margin-top: 16px; } .speak button { padding: 6px 2px; border: 0; background: none; color: #7a675d; font: normal 15px 'Anticva', 'Constantine', serif; border-bottom: 1px solid transparent; } .speak .on { color: #7c2a24; border-color: #7c2a24; }
+.how { margin-top: 30px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.tasks { display: grid; gap: 16px; max-width: 800px; margin: 0 auto; } .task { display: grid; grid-template-columns: 1fr auto; gap: 4px 20px; align-items: center; } .task h3 { margin: 0; } .task p { grid-column: 1; } .task em { grid-row: 1 / 3; grid-column: 2; font: normal 18px/1.1 'Anticva', 'Constantine', serif; color: #8a2f27; text-align: right; } .line { grid-column: 1 / 3; height: 6px; margin-top: 7px; background: rgba(70,50,42,.22); } .line i { display: block; height: 100%; background: #7c2a24; transition: width .6s var(--ease); } .task.done em { padding: 6px 12px 5px; border: 2px solid #8a2f27; transform: rotate(-5deg); }
+.wall .snap em { display: block; margin: 6px 4px 0; font: normal 14.5px/1.2 'Anticva', 'Constantine', serif; color: #8a2f27; } .snap[disabled] img { filter: grayscale(1) brightness(.5); } .snap[disabled] { opacity: .85; }
+.medals { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 24px 18px; } .medal { text-align: center; } .medal i { display: block; width: 104px; height: 104px; margin: 0 auto 10px; border-radius: 50%; background-size: 175%; box-shadow: 0 0 0 4px #a58a52, 0 0 0 6px #5e4726, 0 8px 16px rgba(0,0,0,.45); } .medal b { display: block; font: normal 17.5px/1.1 'Anticva', 'Constantine', serif; color: #7c2a24; } .medal small { display: block; margin-top: 4px; font: normal 13.5px/1.3 'Constantine', serif; color: #5d4a41; } .medal.no i { filter: grayscale(.8) brightness(.95); opacity: .5; box-shadow: 0 0 0 2px #7b6c60; } .medal.no b { color: #6e5f56; }
+.ticket { max-width: 760px; margin: 0 auto; padding: 24px 30px 28px; background: #efe5d3; box-shadow: 0 10px 24px rgba(0,0,0,.4); color: #3a2c25; transform: rotate(-.4deg); } .ticket h3 { margin: 0; padding-bottom: 10px; border-bottom: 2px solid #8a2f27; font: normal 26px/1.1 'Anticva', 'Constantine', serif; color: #7c2a24; } .ticket p { margin: 12px 0 8px; font: normal 17px/1.3 'Anticva', 'Constantine', serif; } .ticket dl { display: grid; grid-template-columns: 1fr auto; margin: 0; } .ticket dt, .ticket dd { margin: 0; padding: 9px 0 8px; border-bottom: 1px solid rgba(90,60,45,.3); font: normal 16.5px/1.2 'Constantine', serif; } .ticket dd { font: normal 19px/1.1 'Anticva', 'Constantine', serif; color: #7c2a24; text-align: right; }
+
+/* ==== ИГРА ==== */
+html.play, html.play body { overflow: hidden; } html.play .page { visibility: hidden; } html.play .site-header, html.play .scroll-progress { display: none; }
+#game { position: fixed; inset: 0; z-index: 900; display: grid; grid-template: "hud hud" auto "floor case" minmax(0, 1fr) "hand case" auto / minmax(0, 1fr) clamp(430px, 37vw, 600px); background: #0c0705; color: #f0e4d6; font-family: 'Anticva', 'Constantine', serif; touch-action: manipulation; } #game[hidden] { display: none; }
+#hud { grid-area: hud; display: flex; align-items: center; gap: clamp(14px, 2.6vw, 40px); padding: 0 20px; height: 62px; background: rgba(1,1,1,.86); box-shadow: 0 1px 0 rgba(255,255,255,.08), 0 6px 20px rgba(0,0,0,.6); z-index: 5; }
+.val small { display: block; margin-bottom: 2px; font: normal 13px/1 'Anticva', 'Constantine', serif; color: #cf9d8c; } .val span { display: block; font: normal 21px/1 'Anticva', 'Constantine', serif; white-space: nowrap; } #combo.hot span { color: #ffc46b; text-shadow: 0 0 12px rgba(255,170,60,.7); } #clock.low span { color: #ff7a67; animation: low 1s steps(2) infinite; } @keyframes low { 50% { opacity: .45; } }
+#hud .grow { flex: 1; } #hud .road { flex: 1; height: 6px; background: rgba(255,255,255,.14); min-width: 40px; } .road i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #7c2a24, #d99a5a); transition: width .5s var(--ease); }
+.flat { height: 40px; padding: 0 16px; border: 1px solid rgba(240,228,214,.4); background: rgba(20,12,10,.6); color: #f0e4d6; font: normal 16px 'Anticva', 'Constantine', serif; white-space: nowrap; transition: background .3s, color .3s, box-shadow .3s; } @media (hover: hover) { .flat:not(:disabled):hover { background: #7c2a24; color: #fff; } } .flat:disabled { opacity: .4; } #lumos:not(:disabled) { border-color: #dca45c; color: #ffdca0; box-shadow: 0 0 14px rgba(255,180,80,.25); } .flat.off { opacity: .55; text-decoration: line-through; }
+#floor { grid-area: floor; position: relative; overflow: hidden; background: url("пол.webp") 50% 60% / cover; } #floor::before { content: ""; position: absolute; inset: 0; background: radial-gradient(90% 90% at 50% 45%, rgba(8,4,3,.42), rgba(5,3,2,.88)); }
+#scroll { isolation: isolate; z-index: 1; position: absolute; inset: 0; overflow: hidden auto; scrollbar-width: thin; scrollbar-color: #7c5a48 transparent; } #tomes { position: relative; min-height: 100%; }
+.tome { position: absolute; left: 0; top: 0; width: var(--w); height: calc(var(--w) * 1.5); padding: 0; border: 0; background: #2a1a14 50% / cover; border-radius: 2px 4px 4px 2px; box-shadow: inset 7px 0 6px -5px rgba(0,0,0,.65), inset 9px 0 0 -8px rgba(255,255,255,.35), 3px 4px 0 -1px #cdbfa6, 4px 6px 0 -1px #5b4733, 7px 13px 18px rgba(0,0,0,.75); }
+#tomes .tome { transform: translate(var(--x), var(--y)) rotate(var(--r)); transition: transform .55s var(--ease), filter .3s; } #game.crawl #tomes .tome { transition-duration: 2.2s; }
+@media (hover: hover) { #tomes .tome:hover { transform: translate(var(--x), var(--y)) rotate(0deg) scale(1.13) translateY(-5px); z-index: 99 !important; transition-duration: .25s !important; filter: brightness(1.15); } }
+.tome:focus-visible { outline: 2px solid #ffd58f; outline-offset: 3px; z-index: 6; }
+.tome span { position: absolute; left: 20%; right: 18%; top: 20%; bottom: 20%; display: grid; place-items: center; color: #f3d48c; font: normal var(--f) / 1.1 'Constantine', serif; text-align: center; text-shadow: 0 1px 1px #000, 0 0 5px rgba(0,0,0,.85); overflow-wrap: anywhere; pointer-events: none; }
+/* место под название у каждого переплёта своё */
+.tome.k1 span { left: 12%; right: 11%; top: 60%; bottom: 14%; } .tome.k3 span { left: 11%; right: 9%; top: 34%; bottom: 33%; background: rgba(48,18,6,.93); box-shadow: inset 0 0 0 1px #c98a3f, 0 1px 5px rgba(0,0,0,.6); padding: 2px; } .tome.k6 span { left: 17%; right: 16%; color: #2c1a12; text-shadow: 0 1px 0 rgba(255,255,255,.45); } .tome.k7 span { left: 12%; right: 10%; }
+.tome.gone { pointer-events: none; opacity: 0; transition: opacity .15s !important; }
+.tome.bite { animation: bite 3.4s infinite; } .tome.bite::after { content: ""; position: absolute; left: 10%; right: 7%; top: 6%; height: 21%; pointer-events: none; background: radial-gradient(circle at 26% 30%, #ffcf4a 0 6%, #1a0a06 7% 9%, transparent 10%), radial-gradient(circle at 74% 30%, #ffcf4a 0 6%, #1a0a06 7% 9%, transparent 10%), conic-gradient(from 150deg at 50% 0, #f5ead6 0 60deg, transparent 0) 0 100% / 14.28% 46% repeat-x; filter: drop-shadow(0 2px 2px rgba(0,0,0,.8)); }
+@keyframes bite { 0%, 72%, 100% { rotate: 0deg; } 76%, 84%, 92% { rotate: -5deg; } 80%, 88%, 96% { rotate: 5deg; } } .tome.snap2 { animation: snap2 .4s; } @keyframes snap2 { 30% { scale: 1.2; rotate: -9deg; } 65% { scale: 1.12; rotate: 8deg; } }
+#fog { position: absolute; inset: 0; z-index: 7; pointer-events: none; opacity: 0; transition: opacity 1.2s; background: radial-gradient(circle 170px at var(--lx, 50%) var(--ly, 50%), rgba(255,210,130,.12) 0, transparent 55%, rgba(7,6,12,.95) 100%); } .fog #fog { opacity: 1; }
+#gold { position: absolute; z-index: 8; width: 86px; height: 70px; padding: 0; border: 0; background: none; filter: drop-shadow(0 0 16px rgba(255,190,80,.95)); } #gold i { position: absolute; top: 6px; width: 43px; height: 58px; background: url("том 4.webp") 50% / cover; } #gold i:first-child { left: 0; transform-origin: 100% 50%; animation: flapl .32s ease-in-out infinite alternate; } #gold i:last-child { right: 0; transform-origin: 0 50%; animation: flapr .32s ease-in-out infinite alternate; } @keyframes flapl { from { transform: perspective(200px) rotateY(55deg); } to { transform: perspective(200px) rotateY(-25deg); } } @keyframes flapr { from { transform: perspective(200px) rotateY(-55deg); } to { transform: perspective(200px) rotateY(25deg); } }
+#say { position: absolute; z-index: 9; left: 50%; top: 14px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 28px); padding: 9px 20px 10px; background: #efe5d6; color: #5b2a24; font: normal 17px/1.2 'Anticva', 'Constantine', serif; text-align: center; box-shadow: 0 6px 18px rgba(0,0,0,.6); pointer-events: none; opacity: 0; transition: opacity .3s; } #say.on { opacity: 1; } #say.bad { background: #7c2a24; color: #fff; } #say.event { background: #1b1210; color: #ffd996; box-shadow: 0 0 0 1px #a4733c, 0 0 26px rgba(255,170,70,.35); font-size: 19px; }
+#hand { grid-area: hand; position: relative; z-index: 4; padding: 10px 18px 14px; background: url("дерево.webp") 50% / cover; box-shadow: 0 -8px 22px rgba(0,0,0,.6), inset 0 2px 0 rgba(255,214,160,.18), inset 0 40px 60px rgba(0,0,0,.45); }
+.hb { display: flex; align-items: center; justify-content: space-between; gap: 12px; } #held { min-width: 0; font: normal 17px/1.2 'Anticva', 'Constantine', serif; } #held b { font-weight: normal; color: #ffd996; }
+#cards { display: flex; align-items: flex-end; min-height: 158px; padding: 18px 6px 2px; overflow: auto hidden; scrollbar-width: none; } #cards::-webkit-scrollbar { display: none; } #cards .tome { position: relative; flex: 0 0 auto; margin-right: 9px; transition: transform .3s var(--ease); } #cards .tome.sel { transform: translateY(-13px); z-index: 3; box-shadow: inset 7px 0 6px -5px rgba(0,0,0,.65), 0 0 0 2px #ffd58f, 0 0 24px rgba(255,190,90,.75); } #cards .tome:last-child { margin-right: 0; } @media (hover: hover) { #cards .tome:not(.sel):hover { transform: translateY(-7px); z-index: 2; } }
+
+/* шкаф */
+#case { grid-area: case; overflow: hidden auto; scrollbar-width: none; padding: 14px 14px 16px; background: url("дерево.webp") 50% / cover; box-shadow: inset 12px 0 18px -10px #000, inset 0 0 60px rgba(0,0,0,.55); } #case::-webkit-scrollbar { display: none; }
+#shelves { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(98px, 1fr); gap: 10px 12px; min-height: 100%; }
+.shelf { position: relative; display: flex; flex-direction: column; min-width: 0; padding: 0; border: 0; color: #2f1d16; text-align: center; background: #120a07; box-shadow: inset 0 10px 16px rgba(0,0,0,.9), inset 9px 0 10px -5px rgba(0,0,0,.8), inset -9px 0 10px -5px rgba(0,0,0,.8), 0 0 0 1px rgba(255,205,150,.13); transition: box-shadow .3s; }
+.spines { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(8, minmax(0, 23px)); justify-content: center; align-items: end; gap: 1px; padding: 8px 7px 0; } .spines i { min-width: 0; height: var(--h, 90%); border-radius: 2px 2px 0 0; background: 50% / 100% 100%; box-shadow: inset 2px 0 3px -1px rgba(255,255,255,.18), inset -3px 0 4px -1px rgba(0,0,0,.6), 1px 0 2px rgba(0,0,0,.6); } .spines i.new { animation: land .45s var(--ease); } @keyframes land { from { transform: translateY(-60%); opacity: 0; } 70% { transform: translateY(3%); } }
+.tag { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 27px; padding: 4px 9px 5px; background: linear-gradient(#e9dcc6, #cdb999); box-shadow: 0 -2px 5px rgba(0,0,0,.6), 0 2px 4px rgba(0,0,0,.5); font: normal 14.5px/1.02 'Anticva', 'Constantine', serif; text-align: left; } .tag em { flex: 0 0 auto; font-style: normal; color: #8a2f27; }
+@media (hover: hover) { .shelf:not(.shut):hover { box-shadow: inset 0 10px 16px rgba(0,0,0,.9), 0 0 0 2px #dca45c; } } .shelf:focus-visible { outline: 2px solid #ffd58f; outline-offset: 2px; } .shelf.over { box-shadow: 0 0 0 3px #ffd58f, 0 0 26px rgba(255,190,90,.7); }
+.shelf.lit { animation: lit 1.3s ease-in-out infinite; } @keyframes lit { 0%, 100% { box-shadow: inset 0 0 26px rgba(255,180,80,.35), 0 0 0 2px #dca45c, 0 0 12px rgba(255,180,80,.4); } 50% { box-shadow: inset 0 0 44px rgba(255,190,90,.7), 0 0 0 3px #ffd58f, 0 0 32px rgba(255,190,90,.85); } }
+.shelf.no { animation: no .45s; } @keyframes no { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+.shelf.full { background: radial-gradient(80% 100% at 50% 100%, #6b3d17, #1d0f08); } .shelf.full .tag { background: linear-gradient(#8f3a30, #6d211b); color: #fff3e0; } .shelf.full .tag em { color: #ffd996; }
+.shelf.shut { filter: brightness(.62) saturate(.6); } .shelf.shut .spines { display: grid; grid-template-columns: 1fr; place-items: center; padding: 6px 10px; font: normal 13.5px/1.2 'Anticva', 'Constantine', serif; color: #cdb8a4; background: radial-gradient(120% 90% at 0 0, transparent 58%, rgba(255,255,255,.1) 59%, transparent 60%), radial-gradient(90% 66% at 0 0, transparent 58%, rgba(255,255,255,.12) 59.5%, transparent 61%), radial-gradient(60% 42% at 0 0, transparent 56%, rgba(255,255,255,.14) 59%, transparent 62%), linear-gradient(38deg, transparent 49.6%, rgba(255,255,255,.07) 50%, transparent 50.6%); }
+.fly { position: fixed !important; z-index: 960; pointer-events: none; margin: 0 !important; } #sparks { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 955; pointer-events: none; }
+.drag { position: fixed; z-index: 958; pointer-events: none; opacity: .95; }
+
+/* итог и вопрос */
+.veil { position: fixed; inset: 0; z-index: 970; display: grid; place-items: center; padding: 22px 14px; overflow: auto; background: rgba(6,3,2,.78); animation: veil .5s; } .veil[hidden] { display: none; } @keyframes veil { from { opacity: 0; } }
+.report { position: relative; width: min(620px, 100%); padding: 32px 38px 34px; background: #cfc9c4 url("../Роли/бумага.webp") 50% 0 / 100% auto; color: #3a2c25; box-shadow: 0 24px 60px #000; animation: come .6s var(--ease); } @keyframes come { from { opacity: 0; transform: translateY(40px) rotate(-1.5deg); } } .report::before { content: ""; position: absolute; inset: 11px; border: 1px solid rgba(60,45,38,.45); pointer-events: none; }
+.report:has(.stamp) h2, .report:has(.stamp) > p { padding-right: 158px; } .report h2 { position: relative; margin: 0 0 6px; font: normal clamp(26px, 6vw, 38px)/1.05 'Anticva', 'Constantine', serif; color: #7c2a24; outline: none; } .report > p { margin: 0 0 12px; font: normal 16.5px/1.35 'Constantine', serif; color: #55433b; } .report .ticket { padding: 12px 20px 16px; transform: none; box-shadow: 0 4px 12px rgba(0,0,0,.3); } .report .ticket dt, .report .ticket dd { padding: 7px 0 6px; }
+.stamp { position: absolute; right: 30px; top: 46px; padding: 9px 14px 7px; border: 4px solid #a3211b; color: #a3211b; font: normal 21px/1 'Anticva', 'Constantine', serif; transform: rotate(9deg); mix-blend-mode: multiply; animation: stamp .35s .55s cubic-bezier(.5,0,.9,.4) both; } @keyframes stamp { from { opacity: 0; transform: rotate(9deg) scale(2.4); } }
+.news { margin-top: 14px; padding: 11px 16px; background: rgba(124,42,36,.12); font: normal 16.5px/1.35 'Anticva', 'Constantine', serif; color: #7c2a24; } .news:empty { display: none; } .acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; } .acts .btn { flex: 1 1 auto; }
+#trophy { pointer-events: none; position: fixed; z-index: 990; right: 18px; bottom: 18px; display: flex; align-items: center; gap: 14px; max-width: calc(100vw - 36px); padding: 12px 20px 12px 14px; background: #efe5d6; color: #3a2c25; box-shadow: 0 12px 30px rgba(0,0,0,.7); animation: come .5s var(--ease); } #trophy[hidden] { display: none; } #trophy i { width: 56px; height: 56px; border-radius: 50%; background-size: 175%; box-shadow: 0 0 0 3px #a58a52; } #trophy small { font: normal 14px/1 'Anticva', 'Constantine', serif; color: #8a2f27; } #trophy b { display: block; margin-top: 3px; font: normal 19px/1.1 'Anticva', 'Constantine', serif; }
+
+@container page (max-width: 900px) { .club { grid-template-columns: 1fr; } .how { grid-template-columns: 1fr; } .kinds { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; } .kind { margin: 0; padding: 0 4px; font-size: 15px; grid-column: span 2; } .kind:nth-child(n+4) { grid-column: span 3; } .tab { margin-top: 28px; } .medals { grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); } .medal i { width: 88px; height: 88px; } .ticket { padding: 18px 18px 22px; } .pass { padding: 10px 12px 11px; } .pass b { font-size: 18px; } .pass small { font-size: 13.5px; } .gift { flex-wrap: wrap; } .gift .btn { width: 100%; } .club-photo { margin-top: 6px; } #start { font-size: clamp(18px, 5.6cqw, 24px); } }
+@media (max-width: 900px) {
+  #game { grid-template: "hud" auto "floor" minmax(0, 13fr) "hand" auto "case" minmax(0, 8.4fr) / minmax(0, 1fr); } #hud { height: 54px; gap: 12px; padding: 0 10px; justify-content: space-between; } #hud .road { display: none; } .val small { font-size: 11.5px; } .val span { font-size: 17px; } .flat { height: 38px; padding: 0 11px; font-size: 14.5px; }
+  #hand { padding: 7px 10px 8px; } #held { font-size: 15px; } #cards { min-height: 116px; padding: 13px 4px 1px; } #cards .tome.sel { transform: translateY(-9px); } #case { padding: 9px 9px calc(12px + env(safe-area-inset-bottom, 0px)); box-shadow: inset 0 0 40px rgba(0,0,0,.55); } #shelves { grid-auto-rows: minmax(100px, auto); gap: 8px; min-height: 0; } .spines { min-height: 72px; grid-template-columns: repeat(8, minmax(0, 18px)); padding: 6px 5px 0; } .tag { font-size: 13px; padding: 4px 7px 5px; } #say { font-size: 15.5px; top: 9px; padding: 7px 14px 8px; } #say.event { font-size: 16.5px; }
+  #trophy { left: 12px; right: 12px; top: 12px; bottom: auto; padding: 9px 14px; } .report { padding: 28px 24px 26px; } .report:has(.stamp) h2, .report:has(.stamp) > p { padding-right: 0; } .stamp { position: static; display: inline-block; margin: 2px 0 12px; font-size: 18px; } .report .ticket { padding: 8px 14px 12px; } .kind { letter-spacing: -.01em; }
+}
+@media (max-height: 560px) and (min-width: 700px) { #game { grid-template: "hud hud" auto "floor case" minmax(0, 1fr) "hand case" auto / minmax(0, 1fr) 44vw; } #hud { height: 46px; } #cards { min-height: 92px; padding-top: 10px; } #shelves { grid-auto-rows: minmax(80px, auto); } }
+@media (prefers-reduced-motion: reduce) { .tome.bite, .shelf.lit, #gold i, .report, .veil, .stamp { animation: none; } .shelf.lit { box-shadow: 0 0 0 3px #ffd58f, 0 0 26px rgba(255,190,90,.7); } #tomes .tome { transition: none; } }
+@media (max-width: 350px) { #hud { gap: 7px; padding: 0 7px; } #hud .flat { padding: 0 8px; font-size: 13px; } .val span { font-size: 15px; } .val small { font-size: 10.5px; } }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <nav class="header-inner" aria-label="Главное меню">
+    <a class="header-link" href="../locations.html#library">НАЗАД</a>
+    <a class="header-link" href="../Дисциплины/lessons.html">ДИСЦИПЛИНЫ</a>
+    <a class="header-link" href="../Футхилл/Меню/foothill.html">ГОРОД</a>
+    <a class="header-link" href="https://vk.ru/veneno_bianco" target="_blank" rel="noopener">ПОМОЩЬ</a>
+  </nav>
+</header>
+
+<div class="page">
+<main class="menu">
+  <div class="desk" aria-hidden="true"></div>
+  <div class="stage">
+    <div class="hello"><h1 data-t="title"></h1><svg viewBox="0 0 1004 90" aria-hidden="true"><defs><linearGradient id="ln"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".12" stop-color="#fff" stop-opacity=".6"/><stop offset=".5" stop-color="#fff"/><stop offset=".88" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><rect y="43.6" width="1004" height="2.8" fill="url(#ln)"/><path d="M502 2C504 32 512 42 540 45 512 48 504 58 502 88 500 58 492 48 464 45 492 42 500 32 502 2Z" fill="#fff"/></svg><p data-t="lead"></p></div>
+    <div class="book">
+      <div class="sheet-back"></div><div class="sheet-back two"></div><div class="sheet-main"></div>
+      <div class="book-in">
+        <div class="kinds" id="tabs" role="group"><button type="button" class="kind" data-tab="play" data-t="play"></button><button type="button" class="kind" data-tab="quests" data-t="quests"></button><button type="button" class="kind" data-tab="trials" data-t="trials"></button><button type="button" class="kind" data-tab="medals" data-t="medals"></button><button type="button" class="kind" data-tab="ticket" data-t="ticket"></button></div>
+        <div class="tab" id="p-play">
+          <div class="club">
+            <div>
+              <div class="club-photo"><img src="../Локации/Библиотека 1.webp" alt=""><span class="clip" aria-hidden="true"></span></div>
+              <h2 data-t="shift"></h2>
+            </div>
+            <div>
+              <p class="ask" data-t="pick"></p>
+              <div class="passes" id="passes"></div>
+              <button type="button" class="btn" id="start" data-t="start"></button>
+              <section class="card gift"><img src="переплёт 1.webp" alt=""><div><b data-t="gift"></b><span id="gift_d"></span></div><button type="button" class="btn" id="take" data-t="take"></button></section>
+              <div class="speak"><button type="button">Русский</button><button type="button">English</button></div>
+            </div>
+          </div>
+          <div class="how"><section class="card"><h3 data-t="h1"></h3><p data-t="h1d"></p></section><section class="card"><h3 data-t="h2"></h3><p data-t="h2d"></p></section><section class="card"><h3 data-t="h3"></h3><p data-t="h3d"></p></section></div>
+        </div>
+        <div class="tab" id="p-quests" hidden><div class="tasks"></div></div>
+        <div class="tab" id="p-trials" hidden><ul class="wall" style="margin-top:0"></ul></div>
+        <div class="tab" id="p-medals" hidden><div class="medals"></div></div>
+        <div class="tab" id="p-ticket" hidden><div class="ticket"><h3 data-t="t_head"></h3><p id="t_rank"></p><div id="t_rows"></div></div></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="fifth-columns">
+  <div class="column">
+    <h3 class="column-title">Игровой процесс</h3>
+    <ul>
+      <li><a href="../occupied-roles.html">Список персонажей</a></li>
+      <li><a href="https://vk.com/topic-237442725_60329212" target="_blank" rel="noopener">Бронирование и рерол</a></li>
+      <li><a href="https://vk.com/topic-237442725_62100658" target="_blank" rel="noopener">Анкеты персонажей</a></li>
+      <li><a href="https://vk.com/topic-237442725_62106785" target="_blank" rel="noopener">Отпуск</a></li>
+      <li><a href="https://vk.com/topic-237442725_62108052" target="_blank" rel="noopener">Регистрация веток</a></li>
+    </ul>
+  </div>
+
+  <div class="column">
+    <h3 class="column-title">Обучение</h3>
+    <ul>
+      <li><a href="../education.html">Система обучения</a></li>
+      <li><a href="../Дисциплины/lessons.html">Дисциплины</a></li>
+      <li><a href="../index.html#faculties">Факультеты</a></li>
+      <li><a href="../clubs.html">Клубы</a></li>
+      <li><a href="../bestiary.html#5">Фамильяры</a></li>
+      <li><a href="https://vk.com/villains_descendants" target="_blank" rel="noopener">MAGICAM</a></li>
+    </ul>
+  </div>
+
+  <div class="column">
+    <h3 class="column-title">Нужна помощь?</h3>
+    <a href="https://vk.com/veneno_bianco" target="_blank" rel="noopener" class="help-row">
+      <img src="../Главная/5 финал/гроб 1.png" alt="" class="coffin-icon">
+      <span class="creator-text">Создатель</span>
+    </a>
+    <a class="group-message-button" href="https://vk.com/im/convo/-237442725?entrypoint=unknown" target="_blank" rel="noopener">ЛС группы</a>
+  </div>
+</footer>
+</div>
+
+<!-- ИГРА -->
+<div id="game" hidden>
+  <div id="hud">
+    <button type="button" class="flat" id="exit" data-t="exit"></button>
+    <div class="val"><small data-t="books"></small><span id="n"></span></div><div class="road"><i id="road"></i></div>
+    <div class="val"><small data-t="score"></small><span id="pts"></span></div>
+    <div class="val" id="combo"><small data-t="streak"></small><span></span></div>
+    <div class="val" id="clock" hidden><small data-t="time"></small><span></span></div>
+    <button type="button" class="flat" id="sound" data-t="sound"></button>
+  </div>
+  <div id="floor"><div id="scroll"><div id="tomes"></div></div><div id="fog"></div><button type="button" id="gold" aria-label="Золотая книга" hidden><i></i><i></i></button><p id="say" role="status" style="margin:0"></p></div>
+  <div id="hand"><div class="hb"><div id="held"></div><button type="button" class="flat" id="lumos"></button></div><div id="cards"></div></div>
+  <div id="case"><div id="shelves"></div></div>
+</div>
+<canvas id="sparks" aria-hidden="true"></canvas>
+<div class="veil" id="leave" role="dialog" aria-modal="true" hidden><div class="report"><h2 data-t="q_exit"></h2><p data-t="q_exit_d"></p><div class="acts"><button type="button" class="btn" id="stay" data-t="stay"></button><button type="button" class="btn pale" id="go" data-t="exit"></button></div></div></div>
+<div class="veil" id="end" role="dialog" aria-modal="true" hidden><div class="report"><h2 id="e_head" tabindex="-1"></h2><p id="e_text"></p><div class="stamp" id="stamp"></div><div class="ticket" id="e_rows"></div><div class="news" id="news"></div><div class="acts"><button type="button" class="btn" id="again" data-t="again"></button><button type="button" class="btn pale" id="home" data-t="home"></button></div></div></div>
+<div id="trophy" role="status" hidden><i></i><div><small></small><b></b></div></div>
+
+<script>
+// ===== Курсор-перо и лепестки (как на странице «Тематические игры») =====
+(() => {
+  const DIR = "../Главная/курсор/";
+  const TIP_X = 0, TIP_Y = 0;            // точка нажатия — верхний левый угол курсора
+  const fine = matchMedia("(hover:hover) and (pointer:fine)").matches;
+
+  const cur = document.createElement("img");
+  cur.src = DIR + "custom-cursor.png"; cur.id = "cursor"; cur.alt = "";
+  document.body.appendChild(cur);
+  const cv = document.createElement("canvas"); cv.id = "petals";
+  document.body.appendChild(cv);
+
+  let mx = -100, my = -100;
+  addEventListener("pointermove", e => {
+    mx = e.clientX; my = e.clientY;
+    if (e.pointerType === "mouse" && fine) {
+      document.documentElement.classList.add("cursor-on");
+      cur.style.transform = `translate(${mx - TIP_X}px,${my - TIP_Y}px)`;
+    }
+  }, { passive: true });
+  document.addEventListener("mouseleave", () => document.documentElement.classList.remove("cursor-on"));
+
+  const PETALS = [1, 2, 3, 4, 5].map(i => { const im = new Image(); im.src = DIR + "petal" + i + ".png"; return im; });
+  const cx = cv.getContext("2d");
+  const reduce = matchMedia("(prefers-reduced-motion:reduce)").matches;
+  let W = 0, H = 0, DPR = 1;
+  function size() { DPR = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; }
+  size(); addEventListener("resize", size);
+
+  const parts = [], MAX = 260;
+  let down = false, px = 0, py = 0, acc = 0, running = false, last = 0, held = 0;
+
+  function spawn(x, y, n, burst) {
+    for (let k = 0; k < n; k++) {
+      if (parts.length >= MAX) parts.shift();
+      const a = burst ? Math.random() * Math.PI * 2 : (-Math.PI / 2 + (Math.random() - .5) * 2.2);
+      const sp = burst ? (120 + Math.random() * 260) : (40 + Math.random() * 120);
+      parts.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - (burst ? 60 : 20),
+        img: PETALS[(Math.random() * PETALS.length) | 0], s: 12 + Math.random() * 14,
+        r: Math.random() * 6.3, vr: (Math.random() - .5) * 7,
+        fl: Math.random() * 6.3, fs: 3 + Math.random() * 4,
+        t: 0, life: 1.6 + Math.random() * 1.2 });
+    }
+    if (!running) { running = true; last = performance.now(); requestAnimationFrame(tick); }
+  }
+
+  addEventListener("pointerdown", e => {
+    if (e.button > 0) return;
+    down = true; px = e.clientX; py = e.clientY; acc = 0;
+    spawn(px, py, reduce ? 5 : 16, true);
+  }, { passive: true });
+  addEventListener("pointermove", e => {
+    if (!down) return;
+    const nx = e.clientX, ny = e.clientY;
+    acc += Math.hypot(nx - px, ny - py);
+    while (acc > 9) { acc -= 9; const t = Math.random(); spawn(px + (nx - px) * t, py + (ny - py) * t, 1, false); }
+    px = nx; py = ny;
+  }, { passive: true });
+  ["pointerup", "pointercancel", "blur"].forEach(ev => addEventListener(ev, () => down = false));
+  addEventListener("scroll", () => { if (down && !fine) down = false; }, { passive: true }); // на телефоне прокрутка — не «рисование»
+
+  function tick(now) {
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    if (down) { held += dt; while (held > .045) { held -= .045; spawn(px, py, 1, false); } } else held = 0;
+    cx.setTransform(DPR, 0, 0, DPR, 0, 0); cx.clearRect(0, 0, W, H);
+    for (let i = parts.length - 1; i >= 0; i--) {
+      const p = parts[i]; p.t += dt;
+      if (p.t > p.life) { parts.splice(i, 1); continue; }
+      p.vx *= Math.pow(.25, dt); p.vy = p.vy * Math.pow(.35, dt) + 120 * dt;
+      p.fl += p.fs * dt;
+      p.x += (p.vx + Math.sin(p.fl) * 28) * dt; p.y += p.vy * dt; p.r += p.vr * dt;
+      const k = p.t / p.life, al = k < .1 ? k / .1 : 1 - Math.max(0, (k - .55) / .45);
+      if (!p.img.complete || !p.img.naturalWidth) continue;
+      const w = p.s, h = w * p.img.naturalHeight / p.img.naturalWidth, flip = Math.cos(p.fl * .8);
+      cx.save(); cx.globalAlpha = al; cx.translate(p.x, p.y); cx.rotate(p.r); cx.scale(flip < 0 ? -1 : 1, .35 + .65 * Math.abs(flip));
+      cx.drawImage(p.img, -w / 2, -h / 2, w, h); cx.restore();
+    }
+    if (parts.length || down) requestAnimationFrame(tick); else { running = false; cx.clearRect(0, 0, W, H); }
+  }
+})();
+
+// Запрет ПКМ
+document.addEventListener('contextmenu', e => {
+  e.preventDefault();
+});
+
+// Запрет копирования
+document.addEventListener('copy', e => {
+  e.preventDefault();
+});
+
+// Запрет горячих клавиш
+document.addEventListener('keydown', e => {
+
+  if (
+    (
+      e.ctrlKey &&
+      ['c', 'u', 's', 'a'].includes(e.key.toLowerCase())
+    ) ||
+    e.key === 'F12'
+  ) {
+    e.preventDefault();
+  }
+});
+
+// ===== Шапка, полоса прогресса, появление блоков =====
+(() => {
+  const root = document.documentElement;
+  root.classList.add('js');
+
+  const bar = document.createElement('div');
+  bar.className = 'scroll-progress';
+  bar.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(bar);
+
+  const header = document.querySelector('.site-header');
+  const update = () => {
+    // шапка той же ширины, что и страница, даже если её сжала боковая панель
+    header.style.setProperty('--page-w', document.body.clientWidth + 'px');
+    const max = root.scrollHeight - innerHeight;
+    bar.style.setProperty('--p', max > 0 ? (scrollY / max).toFixed(4) : 0);
+    header.classList.toggle('scrolled', scrollY > 40);
+  };
+  addEventListener('scroll', update, { passive: true });
+  addEventListener('resize', update);
+  addEventListener('load', update);
+  if ('ResizeObserver' in window) new ResizeObserver(update).observe(document.body);
+  update();
+
+  const items = document.querySelectorAll('.fifth-columns .column');
+  items.forEach(el => el.classList.add('reveal'));
+  if (!('IntersectionObserver' in window)) { items.forEach(el => el.classList.add('is-in')); return; }
+  const io = new IntersectionObserver(entries => {
+    let n = 0;
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      const el = e.target;
+      el.style.transitionDelay = (n++ * 90) + 'ms';
+      el.classList.add('is-in');
+      io.unobserve(el);
+      setTimeout(() => { el.style.transitionDelay = ''; }, 1700);
+    });
+  }, { threshold: 0.15 });
+  items.forEach(el => io.observe(el));
+})();
+
+
+</script>
+<script>
+/* ===== Библиотекарь ===== */
+(() => {
+  const $ = id => document.getElementById(id), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const make = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+  const rnd = (a, b) => a + Math.random() * (b - a), mix = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+  /* ---------- Тексты: [русский, английский] ---------- */
+  const WORDS = {
+    title: ['Библиотекарь', 'Librarian'], lead: ['Ночью в библиотеке кто-то перевернул все шкафы. Верни книги на полки, пока не пришёл хранитель.', 'Someone turned the library upside down last night. Return every book to its shelf before the keeper arrives.'],
+    play: ['Играть', 'Play'], quests: ['Задания', 'Tasks'], trials: ['Испытания', 'Trials'], medals: ['Трофеи', 'Trophies'], ticket: ['Билет', 'Card'],
+    shift: ['Ночная смена', 'The night shift'], pick: ['Какой будет смена?', 'How hard should tonight be?'], start: ['Войти в библиотеку', 'Enter the library'],
+    easy: ['Легко', 'Easy'], normal: ['Норма', 'Normal'], hard: ['Сложно', 'Hard'], hell: ['Ад', 'Inferno'],
+    easy_d: ['Нужная полка светится сама', 'The right shelf glows by itself'], normal_d: ['Полку ищете сами, пять «Люмосов»', 'Find the shelf yourself, five Lumos'], hard_d: ['Время идёт, за ошибки снимают очки', 'The clock is ticking, mistakes cost points'], hell_d: ['Книги расползаются, рук едва хватает', 'Books crawl away, hands are nearly full'],
+    gift: ['Подарок хранителя', "The keeper's gift"], take: ['Забрать', 'Take it'], gift_d: ['{p} очков и лишний «Люмос» на весь сегодняшний день.', '{p} points and one more Lumos for today.'], gift_ok: ['Сегодняшний подарок у вас: +{p} очков и лишний «Люмос».', "Today's gift is yours: +{p} points and one more Lumos."],
+    h1: ['Читайте названия', 'Read the titles'], h1d: ['Нажмите на книгу, чтобы взять её, а потом на полку. Мышкой книгу можно сразу перетащить в шкаф.', 'Tap a book to take it, then tap a shelf. With a mouse you can drag it straight to the bookcase.'],
+    h2: ['Собирайте серию', 'Keep the streak'], h2d: ['Каждые пять верных книг подряд увеличивают множитель очков. Ошибка его сбрасывает.', 'Every five correct books in a row raise the multiplier. A mistake resets it.'],
+    h3: ['Библиотека живая', 'The library is alive'], h3d: ['Книги кусаются, полки меняются местами, а по залу бродит полтергейст. Золотую книгу ловите на лету.', 'Books bite, shelves swap places and a poltergeist roams the hall. Catch the golden book in flight.'],
+    done: ['Выполнено', 'Done'], pts: ['очков', 'points'], best: ['Рекорд: {n}', 'Best: {n}'], passed: ['Пройдено', 'Passed'], closed: ['Откройте ещё разделов: {n}', 'Unlock {n} more sections'],
+    exit: ['Выйти', 'Leave'], sound: ['Звук', 'Sound'], books: ['Книги', 'Books'], score: ['Очки', 'Score'], streak: ['Серия', 'Streak'], time: ['Время', 'Time'], lumos: ['Люмос: {n}', 'Lumos: {n}'], hand: ['В руках {a} из {b}', 'In hand {a} of {b}'], empty: ['Руки свободны, возьмите книгу', 'Hands are free, take a book'],
+    shut: ['Заперто. Соберите полок: {n}', 'Locked. Fill {n} more shelves'], cart: ['Тележка для чужих книг', 'Cart for stray books'],
+    full: ['Больше {n} книг не унести', 'You cannot carry more than {n} books'], first: ['Сначала возьмите книгу', 'Take a book first'], wrong: ['Полка вытолкнула книгу. Она не отсюда', 'The shelf pushed the book out. It belongs elsewhere'], wrong_e: ['Эта книга из раздела «{s}»', 'This book belongs to {s}'], shelf_ok: ['Раздел «{s}» собран: +{p}', '{s} complete: +{p}'], mult: ['Серия {n} книг! Очки ×{m}', '{n} in a row! Score ×{m}'],
+    bite1: ['Книга кусается! Погладьте её по корешку', 'The book bites! Stroke its spine'], bite2: ['Ещё разок, она почти успокоилась', 'Once more, it is almost calm'], bite3: ['Книга замурчала. Теперь её можно взять', 'The book is purring. You can take it now'],
+    e_fog: ['В зале погасли свечи. Светит только ваша палочка', 'The candles went out. Only your wand gives light'], e_polt: ['Полтергейст! Он раскидал книги и стащил одну с полки', 'A poltergeist! It scattered the books and stole one from a shelf'], e_polt0: ['Полтергейст! Он раскидал все книги', 'A poltergeist! It scattered all the books'], e_swap: ['Шкафы сдвинулись, полки поменялись местами', 'The bookcases moved, shelves have swapped places'], e_gold: ['Золотая книга улетает! Ловите её', 'A golden book is flying away! Catch it'], e_two: ['Чары усердия: полминуты очки удваиваются', 'Charm of diligence: double points for half a minute'], gold_ok: ['Поймали! +{p} очков', 'Caught! +{p} points'],
+    win: ['Библиотека в порядке', 'The library is in order'], win_d: ['Хранитель обошёл зал, провёл пальцем по полкам и ничего не сказал. Это высшая похвала.', 'The keeper walked the hall, ran a finger along the shelves and said nothing. High praise indeed.'], lose: ['Хранитель уже здесь', 'The keeper is here'], lose_d: ['Время вышло, а книги ещё на полу. Придётся задержаться на следующую ночь.', 'Time is up and books are still on the floor. Another night shift awaits.'], fail: ['Испытание провалено', 'Trial failed'], fail_d: ['Здесь нельзя было ошибиться ни разу, а книга попала не на ту полку.', 'Not a single mistake was allowed here, and a book went to the wrong shelf.'],
+    r_diff: ['Сложность', 'Difficulty'], r_trial: ['Испытание', 'Trial'], r_time: ['Время', 'Time'], r_miss: ['Ошибки', 'Mistakes'], r_streak: ['Лучшая серия', 'Best streak'], r_mark: ['Отметка', 'Mark'], s_win: ['Принято', 'Approved'], s_lose: ['Пересдача', 'Retake'], m1: ['Превосходно', 'Outstanding'], m2: ['Выше ожидаемого', 'Exceeds expectations'], m3: ['Удовлетворительно', 'Acceptable'], m4: ['Слабо', 'Poor'],
+    opened: ['Хранитель отпер новые разделы: {s}. Книги ждут вас в следующей смене.', 'The keeper unlocked new sections: {s}. Their books await your next shift.'], again: ['Ещё раз', 'Play again'], home: ['К началу', 'To the entrance'], q_exit: ['Уйти со смены?', 'Leave the shift?'], q_exit_d: ['Книги останутся на полу, а очки этой смены не засчитаются.', 'The books will stay on the floor and the score will not count.'], stay: ['Остаться', 'Stay'],
+    got: ['Получен трофей', 'Trophy earned'], q_ok: ['Задание «{s}» выполнено: +{p} очков', 'Task "{s}" done: +{p} points'],
+    t_head: ['Читательский билет', 'Library card'], t_rank: ['Звание: {s}', 'Rank: {s}'], t_games: ['Смен отработано', 'Shifts worked'], t_wins: ['Библиотека приведена в порядок', 'Library put in order'], t_books: ['Книг расставлено', 'Books returned'], t_best: ['Рекорд очков за смену', 'Best score in a shift'], t_acc: ['Точность', 'Accuracy'], t_fast: ['Самая быстрая смена', 'Fastest shift'], t_gift: ['Дней с подарком подряд', 'Gift days in a row'], t_sec: ['Разделов открыто', 'Sections unlocked'], t_all: ['Очков за подарки и задания', 'Points from gifts and tasks'], and: ['{m} мин {s} с', '{m} min {s} s'],
+  };
+  const RANKS = [[0, 'Дежурный', 'On duty'], [50, 'Помощник библиотекаря', 'Assistant'], [150, 'Смотритель полок', 'Shelf warden'], [400, 'Архивариус', 'Archivist'], [900, 'Хранитель библиотеки', 'Keeper of the library']];
+
+  /* ---------- Разделы. Число в конце: сколько полок собрать, чтобы раздел открылся ---------- */
+  const SECTIONS = [['dark-arts', 'Тёмные искусства', 'Dark Arts', 0], ['potions', 'Зельеварение', 'Potions', 0], ['transfigure', 'Трансфигурация', 'Transfiguration', 0], ['divination', 'Прорицание', 'Divination', 0], ['herbology', 'Травология', 'Herbology', 1], ['charms', 'Заклинания', 'Charms', 2], ['history', 'История магии', 'History of Magic', 3], ['creatures', 'Магические существа', 'Magical Creatures', 4], ['alchemy', 'Алхимия', 'Alchemy', 5], ['astronomy', 'Астрономия', 'Astronomy', 6], ['defence', 'Защита от тёмных искусств', 'Defence', 7], ['ancient-runes', 'Древние руны', 'Ancient Runes', 8]];
+  /* Книги: [номер, название, название на английском]. В каждом разделе восемь книг. */
+  const BOOKS = {
+    'dark-arts': [
+      [1, 'Знак Тёмного Лорда', 'The Dark Mark Revealed'],
+      [2, 'Проклятия и Контрпроклятия', 'Curses & Countercurses'],
+      [3, 'Секреты Непростительных', 'Secrets of the Unforgivable'],
+      [4, 'Компендиум Кровавой Магии', 'Blood Magic Compendium'],
+      [5, 'Записки Некроманта', 'The Necromancer\'s Notes'],
+      [6, 'Тени и их Владыки', 'Shadows and Their Masters'],
+      [7, 'Запрещённые Формулы', 'Forbidden Formulae'],
+      [8, 'Тёмные Призывания Т.VII', 'Vol.VII: Dark Conjurations'],
+    ],
+    'potions': [
+      [9, 'Зелья и Настои', 'Magical Draughts & Potions'],
+      [10, 'Совершенное Зельеварение', 'Advanced Potion-Making'],
+      [11, 'Тысяча Волшебных Трав', 'One Thousand Magical Herbs'],
+      [12, 'Смертоносные Грибы Леса', 'Deadly Fungi of the Forest'],
+      [13, 'Варка Безоаров', 'Brewing Bezoars'],
+      [14, 'Жидкая Удача', 'Liquid Luck & Its Limits'],
+      [15, 'Невидимый Эликсир', 'The Invisible Elixir'],
+      [16, 'Аконит: Трактат', 'Wolfsbane: A Treatise'],
+    ],
+    'transfigure': [
+      [17, 'Трансфигурация для начинающих', 'A Beginner\'s Guide to Transf.'],
+      [18, 'Трансфигурация Людей', 'Human Transfiguration'],
+      [19, 'Анимаги: Теория и Практика', 'Animagi: Theory & Practice'],
+      [20, 'Законы Постоянных Изменений', 'The Laws of Permanent Changes'],
+      [21, 'Заклинания Замены', 'Switching Spells Explained'],
+      [22, 'Вызов и Уничтожение', 'Conjuration and Vanishment'],
+      [23, 'Частичные Превращения', 'Partial Transforms'],
+      [24, 'Работа с Формами', 'Advanced Shape Manipulation'],
+    ],
+    'divination': [
+      [25, 'Рассеивая Туман Будущего', 'Unfogging the Future'],
+      [26, 'Оракул Снов', 'The Dream Oracle'],
+      [27, 'Тессомантия: Руководство', 'Tessomancy: A Guide'],
+      [28, 'Кристальные Видения', 'Crystal Visions & Portents'],
+      [29, 'Сферы Пророчеств', 'Orbs of Prophecy'],
+      [30, 'Чтение Астральной Ткани', 'Reading the Astral Weave'],
+      [31, 'Хиромантия для Волшебников', 'Palmistry for Wizards'],
+      [32, 'Пробуждение Внутреннего Ока', 'The Inner Eye Awakened'],
+    ],
+    'herbology': [
+      [33, 'Дьявольские Силки', 'Devil\'s Snare & Defences'],
+      [34, 'Лунник и Мандрагора', 'Moonseed & Mandrakes'],
+      [35, 'Ядовитая Тентакула', 'Venomous Tentacula Care'],
+      [36, 'Магические Растения Британии', 'Magical Plants of Britain'],
+      [37, 'Кричащая Мандрагора', 'The Screaming Mandrake'],
+      [38, 'Гербология и Фазы Луны', 'Herbology & Moon Cycles'],
+      [39, 'Плотоядные Растения', 'Carnivorous Plants of Note'],
+      [40, 'Жабрейник и его применение', 'Gillyweed and Its Uses'],
+    ],
+    'charms': [
+      [41, 'Стандартные Заклинания Т.7', 'Standard Book of Spells Gr.7'],
+      [42, 'История Чар', 'Charms: A History'],
+      [43, 'Левитация и Дальше', 'Wingardium Leviosa & Beyond'],
+      [44, 'Чары Древних', 'Enchantments of the Ancients'],
+      [45, 'Домашние Чары и Сглазы', 'Household Charms & Jinxes'],
+      [46, 'Люмос и Световые Чары', 'Lumos and Light Spells'],
+      [47, 'Защитные Чары', 'Protection Enchantments'],
+      [48, 'Конфундус: Чары и Защита', 'Confundus: Charm & Counter'],
+    ],
+    'history': [
+      [49, 'История Магии Т.I', 'A History of Magic Vol.I'],
+      [50, 'Восстания Гоблинов: 1612', 'Goblin Rebellions: 1612'],
+      [51, 'Взлёт и Падение Тёмных Сил', 'Rise & Fall of Dark Arts'],
+      [52, 'Основание Хогвартса', 'Founding of Hogwarts'],
+      [53, 'Хроники Визенгамота', 'The Wizengamot Chronicles'],
+      [54, 'Статут секретности 1692', 'International Statute 1692'],
+      [55, 'Сожжение Ведьм: Мифы', 'Witch-Burning & Its Myths'],
+      [56, 'Великаны в Памяти', 'Giants in Modern Memory'],
+    ],
+    'creatures': [
+      [57, 'Фантастические Твари Т.3', 'Fantastic Beasts Vol.3'],
+      [58, 'Разведение Драконов', 'Dragon Breeding Basics'],
+      [59, 'Уход за Магическими Тварями', 'Care of Magical Creatures'],
+      [60, 'Русалки: Мифы и Правда', 'Merpeople: Myths & Truth'],
+      [61, 'Гигантский Паук: Путеводитель', 'Acromantula: A Field Guide'],
+      [62, 'Магические Паразиты', 'Magical Parasites & Pests'],
+      [63, 'Среда Обитания Боубатроклов', 'Bowtruckle Habitats'],
+      [64, 'Гиппогриф: Честь и Уход', 'Hippogriff: Honor & Care'],
+    ],
+    'alchemy': [
+      [65, 'Никола Фламель: Жизнь', 'Nicolas Flamel: A Life'],
+      [66, 'Философский Камень', 'The Philosopher\'s Stone'],
+      [67, 'Трансмутация Металлов', 'Transmutation of Metals'],
+      [68, 'Эликсиры Вечной Жизни', 'Elixirs of Eternal Youth'],
+      [69, 'Алхимические Знаки', 'Alchemical Symbols & Signs'],
+      [70, 'Огонь и Золото: Основы', 'Fire & Gold: Fundamentals'],
+      [71, 'Красная и Белая Работа', 'The Red & White Work'],
+      [72, 'Азот и Великий Труд', 'Azoth and the Great Work'],
+    ],
+    'astronomy': [
+      [73, 'Звёзды и их Свойства', 'Stars & Their Properties'],
+      [74, 'Астрономические Карты 1499', 'Astronomical Charts 1499'],
+      [75, 'Планеты Солнечной Системы', 'Planets of Our Solar System'],
+      [76, 'Кометы и Волшебство', 'Comet Paths & Wizardry'],
+      [77, 'Лунные Циклы и Магия', 'Lunar Cycles & Spellwork'],
+      [78, 'Путеводитель по Небесной Сфере', 'The Celestial Globe Guide'],
+      [79, 'Глубокое Небо: Каталог', 'Deep Sky Objects: Catalog'],
+      [80, 'Навигация по Звёздам', 'Navigation by Starlight'],
+    ],
+    'defence': [
+      [81, 'Тёмные Силы: Руководство', 'The Dark Forces: A Guide'],
+      [82, 'Встреча с Безликим', 'Confronting the Faceless'],
+      [83, 'Разрыв с Банши', 'Break with a Banshee'],
+      [84, 'Сглазы и их Жертвы', 'Jinxes for the Jinxed'],
+      [85, 'Дементоры и Защита', 'Dementors & Their Defense'],
+      [86, 'Риддикулус: Прогоняем Боггарта', 'Riddikulus: Boggart Banishing'],
+      [87, 'Мастерство Щитовых Чар', 'Shield Charms Mastery'],
+      [88, 'Компендиум Контрсглазов', 'Counter-Jinx Compendium'],
+    ],
+    'ancient-runes': [
+      [89, 'Древние Руны без Труда', 'Ancient Runes Made Easy'],
+      [90, 'Слог-слоговник Спеллмана', 'Spellman\'s Syllabary'],
+      [91, 'Магические Иероглифы Т.II', 'Magic Hieroglyphs Vol.II'],
+      [92, 'Северные Руны', 'Nordic Rune Craft'],
+      [93, 'Огам и его Тайны', 'Ogham & Its Secrets'],
+      [94, 'Старший Футарк для Магов', 'Elder Futhark for Wizards'],
+      [95, 'Шумерские Магические Письмена', 'Sumerian Magic Scripts'],
+      [96, 'Потерянный Алфавит Мер', 'The Lost Alphabet of Mer'],
+    ],
+  };
+  /* ---------- Сложность. time: секунд на одну книгу, 0 — без времени ---------- */
+  const LEVELS = {
+    easy: { hand: 10, hint: true, lumos: 0, time: 0, fine: 0, book: 10, row: 50 },
+    normal: { hand: 7, hint: false, lumos: 5, time: 0, fine: 0, book: 10, row: 50 },
+    hard: { hand: 5, hint: false, lumos: 3, time: 9.4, fine: 5, book: 15, row: 80 },
+    hell: { hand: 3, hint: false, lumos: 1, time: 5.7, fine: 10, book: 20, row: 120, crawl: true },
+  };
+
+  /* ---------- Испытания. need: сколько полок собрать, чтобы открылось, stray: сколько чужих книг подмешать, strict: одна ошибка завершает испытание ---------- */
+  const TRIALS = [
+    { id: 'ch_dark', pic: 'Кабинет Защиты от темных искусств 1', name: ['Тёмные искусства', 'Dark Arts Only'], text: ['Выберите тёмные книги среди чужих. Ошибаться нельзя', 'Pick the dark books among strays. No mistakes allowed'], sections: ['dark-arts'], stray: 6, strict: true, need: 0 },
+    { id: 'ch_potions', pic: 'Кабинет Зельеварения 1', name: ['Лаборатория зелий', 'Potion Lab'], text: ['Соберите полку зелий за две минуты, пока котёл не закипел', 'Fill the potions shelf in two minutes'], sections: ['potions'], stray: 8, time: 120, need: 0 },
+    { id: 'ch_nature', pic: 'Кабинет Травологии 1', name: ['Сад и котёл', 'Garden & Cauldron'], text: ['Травология и Зельеварение. Книги очень похожи', 'Herbology and Potions. The books look alike'], sections: ['herbology', 'potions'], stray: 0, need: 0 },
+    { id: 'ch_stars', pic: 'Кабинет Астрономии 1', name: ['Звёздная ночь', 'Starry Night'], text: ['Астрономия и Прорицание при погасших свечах', 'Astronomy and Divination with the candles out'], sections: ['astronomy', 'divination'], stray: 0, dark: true, need: 0 },
+    { id: 'ch_dark_def', pic: 'Зеркальная комната 1', name: ['Свет и тьма', 'Light vs Dark'], text: ['Тёмные искусства против Защиты от них', 'Dark Arts against Defence'], sections: ['dark-arts', 'defence'], stray: 0, need: 0 },
+    { id: 'ch_ancient', pic: 'Кабинет изучения древних рун и нумерологии 1', name: ['Забытые знания', 'Forgotten Knowledge'], text: ['Древние руны и История магии. Ошибаться нельзя', 'Ancient Runes and History. No mistakes allowed'], sections: ['ancient-runes', 'history'], stray: 0, strict: true, need: 2 },
+  ];
+
+  /* ---------- Задания дня и трофеи ---------- */
+  const QUESTS = [['q_place10', 'Сортировщик', 'Sorter', 'Расставьте 10 книг за смену', 'Return 10 books in one shift', 10, 'books', 30], ['q_place30', 'Библиотекарь', 'Librarian', 'Расставьте 30 книг за смену', 'Return 30 books in one shift', 30, 'books', 80], ['q_noerrrow', 'Точность', 'Precision', 'Соберите полку без единой ошибки', 'Fill a shelf without mistakes', 1, 'clean', 50], ['q_score200', 'Звёздный час', 'Star Hour', 'Наберите 200 очков за смену', 'Score 200 in one shift', 200, 'score', 40], ['q_score500', 'Архивариус', 'Archivist', 'Наберите 500 очков за смену', 'Score 500 in one shift', 500, 'score', 100], ['q_2rows', 'Двойная полка', 'Double Shelf', 'Соберите 2 раздела за смену', 'Complete 2 sections in one shift', 2, 'rows', 60], ['q_hard', 'Испытание огнём', 'Trial by Fire', 'Выйдите на смену на «Сложно» или «Ад»', 'Play on Hard or Inferno', 1, 'brave', 70], ['q_noerror5', 'Безупречность', 'Flawless', 'Расставьте 5 книг подряд без ошибок', 'Return 5 books in a row', 5, 'streak', 60], ['q_win', 'Порядок в хаосе', 'Order in Chaos', 'Приведите библиотеку в порядок', 'Put the library in order', 1, 'win', 120], ['q_sections3', 'Картограф', 'Cartographer', 'Соберите 3 раздела за смену', 'Complete 3 sections in one shift', 3, 'rows', 90]];
+  const MEDALS = [['first_game', 'Первый шаг', 'First Step', 'Отработайте первую смену', 'Finish your first shift', s => s.gamesPlayed >= 1], ['first_win', 'Победитель', 'Victor', 'Приведите библиотеку в порядок', 'Put the library in order', s => s.wins >= 1], ['books100', 'Сотня книг', 'Century', 'Расставьте 100 книг', 'Return 100 books', s => s.totalBooks >= 100], ['books500', 'Великий библиотекарь', 'Grand Librarian', 'Расставьте 500 книг', 'Return 500 books', s => s.totalBooks >= 500], ['no_mistake', 'Без единой ошибки', 'Flawless', 'Закончите смену без ошибок', 'Finish a shift with no mistakes', s => s.flawlessWins >= 1], ['hard_win', 'Закалённый', 'Hardened', 'Справьтесь на сложности «Сложно»', 'Win on Hard', s => s.hardWins >= 1], ['hell_win', 'Из ада', 'From Inferno', 'Справьтесь на сложности «Ад»', 'Win on Inferno', s => s.hellWins >= 1], ['streak3', 'Разряд', 'Discharge', 'Забирайте подарок 3 дня подряд', 'Take the gift 3 days in a row', s => s.bonusStreak >= 3], ['streak7', 'Неделя усердия', 'Week of Devotion', 'Забирайте подарок 7 дней подряд', 'Take the gift 7 days in a row', s => s.bonusStreak >= 7], ['challenge1', 'Зельевар', 'Potioneer', 'Пройдите испытание «Лаборатория зелий»', 'Pass the Potion Lab trial', s => (s.challengeDone || []).includes('ch_potions')], ['challenge2', 'Знаток тьмы', 'Dark Scholar', 'Пройдите испытание «Тёмные искусства»', 'Pass the Dark Arts trial', s => (s.challengeDone || []).includes('ch_dark')], ['all_sections', 'Вся библиотека', 'Full Library', 'Откройте все разделы', 'Unlock every section', () => openNow().length >= SECTIONS.length], ['score1000', 'Тысяча очков', 'Thousand Points', 'Наберите 1000 очков за смену', 'Score 1000 in one shift', s => s.bestScore >= 1000], ['speed_win', 'Молния', 'Lightning', 'Закончите смену быстрее чем за 5 минут', 'Finish a shift in under 5 minutes', s => s.fastestWin <= 300]];
+  const GIFTS = [50, 100, 75, 150, 80, 120, 90];
+
+  /* ---------- Память браузера: ключ прежний, успехи игроков сохраняются ---------- */
+  let memory = {}; const KEY = 'arcane_lib_v3';
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || memory; } catch (e) { return memory; } };
+  const save = p => { memory = Object.assign(load(), p); try { localStorage.setItem(KEY, JSON.stringify(memory)); } catch (e) {} return memory; };
+  const day = (d = 0) => { const t = new Date(); t.setDate(t.getDate() + d); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`; };
+  const hash = s => { let h = 0; for (const c of s) h = Math.imul(31, h) + c.charCodeAt(0) | 0; return h; };
+
+  let lang = load().lang === 'en' ? 1 : 0, level = LEVELS[load().level] ? load().level : 'easy';
+  const T = (k, v) => { let s = WORDS[k][lang]; if (v) for (const n in v) s = s.replaceAll('{' + n + '}', v[n]); return s; };
+  const nameOf = id => id === 'cart' ? T('cart') : SECTIONS.find(s => s[0] === id)[1 + lang];
+  const ALL = {}; for (const sec in BOOKS) BOOKS[sec].forEach(([id, ru, en]) => { ALL[id] = { id, name: [ru, en], sec }; });
+  const openNow = () => { const n = (load().completedSections || []).length; return SECTIONS.filter(s => n >= s[3]).map(s => s[0]); };
+  // мягкие переносы, чтобы длинные слова помещались на обложке
+  const V = 'аеёиоуыэюяaeiouy', soft = t => t.split(' ').map(w => { if (w.length < 9) return w; let o = ''; for (let i = 0; i < w.length; i++) { o += w[i]; const a = w[i].toLowerCase(), b = (w[i + 1] || '').toLowerCase(), c = (w[i + 2] || '').toLowerCase(); if (i > 1 && i < w.length - 3 && !'ьъй'.includes(b) && ((V.includes(a) && !V.includes(b) && V.includes(c)) || (!V.includes(a) && !V.includes(b) && V.includes(c) && [...w.slice(0, i)].some(q => V.includes(q.toLowerCase()))))) o += '\u00AD'; } return o; }).join(' ');
+
+  /* ---------- Звук ---------- */
+  let ac = null, loud = !load().soundOff; const music = new Audio(); music.loop = true; music.volume = .35; music.preload = 'none'; music.src = 'library.mp3'; let wantMusic = false;
+  const tone = (f, type, d, v, w = 0) => { if (!loud) return; try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + w; o.type = type; o.frequency.value = f; o.connect(g); g.connect(ac.destination); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .012); g.gain.exponentialRampToValueAtTime(.001, t + d); o.start(t); o.stop(t + d); } catch (e) {} };
+  const SFX = { take() { tone(440, 'sine', .15, .16); tone(660, 'sine', .12, .1, .08); }, good(n = 0) { [523, 659, 784].forEach((f, i) => tone(f * (1 + Math.min(n, 12) * .02), 'sine', .16, .15, i * .09)); }, bad() { tone(190, 'sawtooth', .16, .13); tone(150, 'sawtooth', .22, .12, .12); }, row() { [523, 659, 784, 1047].forEach((f, i) => tone(f, 'sine', .34, .17, i * .1)); }, magic() { [880, 1175, 988, 1319].forEach((f, i) => tone(f, 'triangle', .3, .08, i * .07)); }, win() { [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => tone(f, 'triangle', .55, .18, i * .12)); }, lose() { [300, 220, 160].forEach((f, i) => tone(f, 'sawtooth', .45, .13, i * .22)); }, growl() { tone(85, 'sawtooth', .3, .2); tone(70, 'square', .3, .08, .08); } };
+  const sing = () => { if (wantMusic && loud && !document.hidden) music.play().catch(() => {}); else music.pause(); };
+  document.addEventListener('visibilitychange', sing); addEventListener('pointerdown', () => { if (wantMusic && loud && music.paused) sing(); });
+  $('sound').onclick = () => { loud = !loud; save({ soundOff: !loud }); $('sound').classList.toggle('off', !loud); $('sound').setAttribute('aria-pressed', loud); sing(); }; $('sound').classList.toggle('off', !loud); $('sound').setAttribute('aria-pressed', loud);
+
+  /* ---------- Искры ---------- */
+  const cv = $('sparks'), cx = cv.getContext('2d'); let bits = [], burning = false;
+  function spark(x, y, n = 14, c = '255,196,107') { if (calm) return; for (let i = 0; i < n; i++) { const a = rnd(0, 6.28), v = rnd(40, 210); bits.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, t: 0, l: rnd(.5, 1.2), s: rnd(1.2, 3.4), c }); } if (!burning) { burning = true; cv.width = innerWidth; cv.height = innerHeight; let p = performance.now(); requestAnimationFrame(function f(now) { const d = Math.min(.05, (now - p) / 1000); p = now; cx.clearRect(0, 0, cv.width, cv.height); bits = bits.filter(b => (b.t += d) < b.l); cx.globalCompositeOperation = 'lighter'; bits.forEach(b => { b.vy += 190 * d; b.x += b.vx * d; b.y += b.vy * d; const k = 1 - b.t / b.l, g = cx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.s * 3); g.addColorStop(0, `rgba(${b.c},${k})`); g.addColorStop(1, `rgba(${b.c},0)`); cx.fillStyle = g; cx.fillRect(b.x - 12, b.y - 12, 24, 24); }); if (bits.length) requestAnimationFrame(f); else { burning = false; cx.clearRect(0, 0, cv.width, cv.height); } }); } }
+  const mid = e => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+
+  /* ---------- Начальная страница ---------- */
+  let tab = 'play';
+  function page() {
+    document.documentElement.lang = lang ? 'en' : 'ru';
+    document.querySelectorAll('[data-t]').forEach(e => { e.textContent = T(e.dataset.t); });
+    document.querySelectorAll('#tabs .kind').forEach(b => { b.classList.toggle('on', b.dataset.tab === tab); b.setAttribute('aria-pressed', b.dataset.tab === tab); }); document.querySelectorAll('.tab').forEach(p => { p.hidden = p.id !== 'p-' + tab; });
+    document.querySelectorAll('.speak button').forEach((b, i) => { b.classList.toggle('on', i === lang); b.setAttribute('aria-pressed', i === lang); });
+    $('passes').replaceChildren(...Object.keys(LEVELS).map(k => { const b = make('button', 'pass' + (k === level ? ' on' : '')); b.type = 'button'; b.setAttribute('aria-pressed', k === level); b.append(make('b', '', T(k)), make('small', '', T(k + '_d'))); b.onclick = () => { level = k; save({ level }); page(); $('passes').children[Object.keys(LEVELS).indexOf(k)].focus({ preventScroll: true }); }; return b; }));
+    const s = load(), p = GIFTS[Math.abs(hash(day())) % 7], got = s.lastBonusDay === day(); $('gift_d').textContent = T(got ? 'gift_ok' : 'gift_d', { p }); $('take').hidden = got;
+    if (tab === 'quests') $('p-quests').firstElementChild.replaceChildren(...today().map(q => { const ok = (s.questDone || {})[q[0]] === day(), n = s.questDay === day() ? (s.questProgress || {})[q[0]] || 0 : 0, c = make('section', 'card task' + (ok ? ' done' : '')); c.append(make('h3', '', q[1 + lang]), make('p', '', q[3 + lang]), make('em', '', ok ? T('done') : `+${q[7]} ${T('pts')}`)); if (!ok) { const l = make('div', 'line'), i = make('i'); i.style.width = Math.min(100, n / q[5] * 100) + '%'; l.append(i); c.append(l); } return c; }));
+    if (tab === 'trials') $('p-trials').firstElementChild.replaceChildren(...TRIALS.map(t => { const li = make('li'), b = make('button', 'snap'), i = make('img'), miss = t.need - (s.completedSections || []).length; i.src = '../Локации/' + t.pic + '.webp'; i.alt = ''; b.type = 'button'; b.append(i, make('b', '', t.name[lang]), make('small', '', t.text[lang])); if (miss > 0) { b.disabled = true; b.append(make('em', '', T('shut', { n: miss }))); } else if ((s.challengeDone || []).includes(t.id)) b.append(make('em', '', T('passed') + '. ' + T('best', { n: s['ch_best_' + t.id] || 0 }))); b.onclick = () => start(t); li.append(b); return li; }));
+    if (tab === 'medals') $('p-medals').firstElementChild.replaceChildren(...MEDALS.map((m, n) => { const d = make('div', 'medal' + ((s.achievements || []).includes(m[0]) ? '' : ' no')), i = make('i'); i.style.cssText = seal(n); d.append(i, make('b', '', m[1 + lang]), make('small', '', m[3 + lang])); return d; }));
+    if (tab === 'ticket') { const all = (s.totalBooks || 0), miss = s.totalMistakes || 0, rows = [['t_games', s.gamesPlayed || 0], ['t_wins', s.wins || 0], ['t_books', all], ['t_best', s.bestScore || 0], ['t_acc', all ? Math.round(all / (all + miss) * 100) + '%' : '—'], ['t_fast', s.fastestWin ? span(s.fastestWin) : '—'], ['t_gift', s.bonusStreak || 0], ['t_sec', openNow().length + ' / 12'], ['t_all', s.totalScore || 0]], dl = make('dl'); rows.forEach(([k, v]) => dl.append(make('dt', '', T(k)), make('dd', '', v))); $('t_rank').textContent = T('t_rank', { s: [...RANKS].reverse().find(r => all >= r[0])[1 + lang] }); $('t_rows').replaceChildren(dl); }
+  }
+  const seal = n => `background-image:url("том ${n % 9 + 1}.webp");background-position:50% ${[34, 34, 44][Math.floor(n % 9 / 3)]}%`, span = n => T('and', { m: Math.floor(n / 60), s: n % 60 });
+  document.querySelectorAll('#tabs .kind').forEach(b => { b.onclick = () => { tab = b.dataset.tab; page(); }; });
+  document.querySelectorAll('.speak button').forEach((b, i) => { b.onclick = () => { lang = i; save({ lang: i ? 'en' : 'ru' }); page(); }; });
+  $('take').onclick = () => { const s = load(), p = GIFTS[Math.abs(hash(day())) % 7]; if (s.lastBonusDay === day()) return; const [x, y] = mid($('take')); save({ bonusStreak: s.lastBonusDay === day(-1) ? (s.bonusStreak || 0) + 1 : 1, lastBonusDay: day(), totalScore: (s.totalScore || 0) + p }); spark(x, y, 40); SFX.row(); page(); medals(); };
+  const today = () => [...QUESTS].sort((a, b) => hash(day() + a[0]) - hash(day() + b[0])).slice(0, 3);
+  function quest(stat, val) { const s = load(), done = s.questDone || {}, prog = s.questDay === day() ? s.questProgress || {} : {}; let plus = 0; today().forEach(q => { if (q[6] !== stat || done[q[0]] === day()) return; prog[q[0]] = Math.max(prog[q[0]] || 0, val); if (prog[q[0]] >= q[5]) { done[q[0]] = day(); plus += q[7]; later(() => say(T('q_ok', { s: q[1 + lang], p: q[7] }), 'event'), 1500); } }); save({ questDay: day(), questProgress: prog, questDone: done, totalScore: (s.totalScore || 0) + plus }); }
+  // переплёты: файлы «переплёт N.webp» (лицевая сторона) и «корешок N.webp» (на полке)
+  const SKINS = 14;
+  let queue = [], showing = false;
+  function medals() { const s = load(), have = s.achievements || [], fresh = MEDALS.filter(m => !have.includes(m[0]) && m[5](s)); if (!fresh.length) return; save({ achievements: [...have, ...fresh.map(m => m[0])] }); queue.push(...fresh); if (!showing) next(); }
+  function next() { const m = queue.shift(); showing = !!m; $('trophy').hidden = !m; if (!m) return; $('trophy').querySelector('i').style.cssText = seal(MEDALS.indexOf(m)); $('trophy').querySelector('small').textContent = T('got'); $('trophy').querySelector('b').textContent = m[1 + lang]; SFX.magic(); setTimeout(next, 3200); }
+
+  /* ---------- Смена ---------- */
+  let S = null, C = null, timers = []; const game = $('game'), floor = $('floor'), tomes = $('tomes');
+  const later = (f, ms) => { const mine = S; const t = setTimeout(() => { if (S === mine) f(); }, ms); timers.push(t); return t; };
+  const target = id => S.sections.includes(ALL[id].sec) ? ALL[id].sec : 'cart', room = sec => sec === 'cart' ? S.trial.stray : 8;
+  function start(trial) {
+    const base = LEVELS[level]; C = trial ? { hand: 7, hint: false, lumos: 2, time: 0, fine: 5, book: 15, row: 80 } : { ...base };
+    timers.forEach(clearTimeout); timers = [];
+    S = { trial: trial || null, sections: trial ? trial.sections : openNow(), hand: [], sel: -1, shelves: {}, score: 0, placed: 0, miss: 0, run: 0, best: 0, rows: 0, clean: {}, over: false, began: Date.now(), spent: 0, twice: false, wild: {}, slot: {}, seed: rnd(0, 99), before: openNow() };
+    let ids = Object.values(ALL).filter(b => S.sections.includes(b.sec)).map(b => b.id); if (trial && trial.stray) ids.push(...mix(Object.values(ALL).filter(b => !S.sections.includes(b.sec)).map(b => b.id)).slice(0, trial.stray));
+    S.floor = mix(ids); S.total = ids.length; S.order = trial ? [...S.sections, ...(trial.stray ? ['cart'] : [])] : SECTIONS.map(s => s[0]); S.order.forEach(o => { S.shelves[o] = []; S.clean[o] = true; });
+    S.left = trial && trial.time ? trial.time : Math.round(C.time * S.total); S.timed = S.left > 0; S.lumos = C.lumos + (C.lumos && load().lastBonusDay === day() ? 1 : 0);
+    mix(S.floor).slice(0, Math.round(S.total / 11)).forEach(id => { S.wild[id] = 3; }); S.look = {}; Object.keys(ALL).forEach(id => { }); mix(Object.keys(ALL)).forEach((id, i) => { S.look[id] = i % SKINS + 1; }); S.floor.forEach((id, i) => { S.slot[id] = i; });
+    save({ gamesPlayed: (load().gamesPlayed || 0) + 1 });
+    $('end').hidden = $('leave').hidden = true; game.hidden = false; document.documentElement.classList.add('play'); game.classList.toggle('crawl', !!C.crawl); game.classList.toggle('fog', !!(trial && trial.dark)); $('gold').hidden = true; $('clock').hidden = !S.timed; $('lumos').hidden = !C.lumos; $('say').className = '';
+    tomes.replaceChildren(); $('scroll').scrollTop = 0; S.floor.forEach(add); layout(); shelves(); cards(); hud(); wantMusic = true; sing(); SFX.magic();
+    later(() => say(T('h1d').split('. ')[0]), 700); if (!trial && (level === 'hard' || level === 'hell')) quest('brave', 1);
+    clearInterval(beat); beat = setInterval(tick, 1000); later(happen, trial ? 45000 : 24000);
+  }
+  let beat = 0, away = 0;
+  function tick() { if (!S || S.over || !$('leave').hidden || document.hidden) return; S.spent++; if (S.timed) { S.left--; clock(); if (S.left <= 10 && S.left > 0) tone(900, 'sine', .06, .1); if (S.left <= 0) return finish('lose'); } if (C.crawl && S.spent % 3 === 0) crawl(); }
+  const clock = () => { $('clock').lastElementChild.textContent = Math.floor(S.left / 60) + ':' + String(S.left % 60).padStart(2, '0'); $('clock').classList.toggle('low', S.left <= 30); };
+  function hud() { $('n').textContent = S.placed + ' / ' + S.total; $('road').style.width = S.placed / S.total * 100 + '%'; $('pts').textContent = S.score; const m = multi(); $('combo').lastElementChild.textContent = S.run + (m > 1 ? ' ×' + m : ''); $('combo').classList.toggle('hot', m > 1); $('lumos').textContent = T('lumos', { n: S.lumos }); $('lumos').disabled = !S.lumos; if (S.timed) clock(); }
+  const multi = () => Math.min(4, 1 + Math.floor(S.run / 5)) * (S.twice ? 2 : 1);
+
+  /* книги на полу */
+  let W = 100, cols = 4, step = [110, 140];
+  function cover(id, tag = 'button') { const b = make(tag, 'tome'); if (tag === 'button') { b.type = 'button'; b.setAttribute('aria-label', ALL[id].name[lang]); } b.dataset.id = id; b.style.backgroundImage = `url("переплёт ${S.look[id]}.webp")`; b.classList.add('k' + ((S.look[id] - 1) % 7 + 1)); b.append(make('span', '', soft(ALL[id].name[lang]))); return b; }
+  function add(id) { const b = cover(id); if (S.wild[id] > 0) b.classList.add('bite'); b.onclick = () => { if (!dragged) take(id, b); }; b.onpointerdown = e => grab(e, id, b); tomes.append(b); return b; }
+  function layout() {
+    if (!S) return; const w = floor.clientWidth, h = floor.clientHeight, n = Math.max(1, ...S.floor.map(id => S.slot[id] + 1)), phone = innerWidth < 901; let best = phone ? 96 : 106;
+    if (!S.w) { for (let q = 132; q >= best; q -= 4) { const c = Math.floor((w - 24) / (q * 1.13)); if (Math.ceil(n / c) * q * 1.42 + 40 <= h) { best = q; break; } } S.w = best; }
+    W = S.w; cols = Math.max(2, Math.floor((w - 16) / (W * 1.11))); step = [(w - 16) / cols, W * 1.5 * .95];
+    const rows = Math.ceil(n / cols), high = rows * step[1] + W * .25 + 34, free = Math.max(0, h - high); tomes.style.setProperty('--w', W + 'px'); tomes.style.setProperty('--f', Math.max(10.6, W * .108) + 'px'); tomes.style.height = Math.max(h, high) + 'px';
+    tomes.querySelectorAll('.tome:not(.gone)').forEach(b => { const id = b.dataset.id, i = S.slot[id], r = Math.sin(id * 12.98 + S.seed + i * 3.1), q = Math.sin(id * 7.23 + S.seed * 2 + i); b.style.zIndex = Math.max(1, 60 - Math.floor(i / cols)); b.style.setProperty('--x', 8 + (i % cols) * step[0] + (step[0] - W) / 2 + r * W * .05 + 'px'); b.style.setProperty('--y', 26 + free / 2 + Math.floor(i / cols) * step[1] + q * W * .07 + 'px'); b.style.setProperty('--r', (r * 8 + q * 4).toFixed(1) + 'deg'); });
+  }
+  // когда пол редеет, книги подтягиваются ближе друг к другу
+  function gather() { if (tomes.offsetHeight <= floor.clientHeight + 4) return; const need = Math.ceil(S.floor.length / cols), rows = Math.ceil((Math.max(0, ...S.floor.map(id => S.slot[id])) + 1) / cols); if (rows - need < (innerWidth < 901 ? 1 : 2) && need * step[1] + 60 > floor.clientHeight) return; [...S.floor].sort((a, b) => S.slot[a] - S.slot[b]).forEach((id, i) => { S.slot[id] = i; }); layout(); }
+  function crawl() { mix(S.floor).slice(0, 4).forEach((id, i, a) => { if (i % 2) { const t = S.slot[id]; S.slot[id] = S.slot[a[i - 1]]; S.slot[a[i - 1]] = t; } }); layout(); }
+  const inFloor = id => tomes.querySelector(`.tome[data-id="${id}"]:not(.gone)`);
+
+  function calmDown(id, b) { if (!(S.wild[id] > 0)) return true; S.wild[id]--; b.classList.remove('snap2'); void b.offsetWidth; const k = S.wild[id]; if (k > 0) { b.classList.add('snap2'); SFX.growl(); say(T(k === 2 ? 'bite1' : 'bite2')); } else { b.classList.remove('bite'); say(T('bite3')); SFX.magic(); spark(...mid(b), 18, '255,170,190'); } return false; }
+  function take(id, b) {
+    if (S.over || !S.floor.includes(+id)) return false; if (!calmDown(id, b)) return false;
+    if (S.hand.length >= C.hand) { say(T('full', { n: C.hand }), 'bad'); SFX.bad(); return false; }
+    S.floor = S.floor.filter(x => x !== +id); b.classList.add('gone'); setTimeout(() => b.remove(), 200); spark(...mid(b), 8); S.hand.push(+id); if (S.sel < 0) S.sel = S.hand.length - 1; SFX.take(); cards(); fly(id, b, $('cards').lastElementChild); later(gather, 260); return true;
+  }
+  /* полёт копии книги */
+  function fly(id, from, to, spin = 0) { if (calm || !from || !to) return; const a = from.getBoundingClientRect(), z = to.getBoundingClientRect(); if (!a.width || !z.width) return; const c = cover(id, 'div'); c.classList.add('fly'); c.style.cssText += `;--w:${W}px;--f:${W * .108}px;left:${a.left}px;top:${a.top}px`; document.body.append(c); const x = z.left + z.width / 2 - a.left - W / 2, y = z.top + z.height / 2 - a.top - W * .75, k = Math.max(.12, z.height / (W * 1.5)); c.animate([{ transform: 'none' }, { transform: `translate(${x * .55}px,${y * .45 - 40}px) scale(${(1 + k) / 2}) rotate(${spin || 6}deg)`, offset: .5 }, { transform: `translate(${x}px,${y}px) scale(${k})`, opacity: spin ? 0 : 1 }], { duration: 380, easing: 'cubic-bezier(.4,.1,.3,1)' }).onfinish = () => c.remove(); }
+
+  /* руки */
+  function cards() {
+    const w = innerWidth < 901 ? 76 : innerHeight < 560 ? 52 : Math.min(104, Math.max(80, innerHeight * .112)), l = $('cards'); l.style.setProperty('--w', w + 'px'); l.style.setProperty('--f', Math.max(8.4, w * .112) + 'px'); l.style.minHeight = w * 1.5 + 22 + 'px';
+    if (S.sel >= S.hand.length) S.sel = S.hand.length - 1;
+    l.replaceChildren(...S.hand.map((id, i) => { const b = cover(id); b.classList.toggle('sel', i === S.sel); b.setAttribute('aria-pressed', i === S.sel); b.onclick = () => { if (dragged) return; S.sel = i; SFX.take(); cards(); }; b.onpointerdown = e => grab(e, id, b); return b; }));
+    $('held').replaceChildren(T(S.hand.length ? 'hand' : 'empty', { a: S.hand.length, b: C.hand })); const s = l.children[S.sel]; if (s && l.scrollWidth > l.clientWidth) l.scrollLeft = s.offsetLeft - l.clientWidth / 2 + w / 2; glow();
+  }
+  function glow() { document.querySelectorAll('.shelf.lit').forEach(e => e.classList.remove('lit')); if (S.hand.length && C.hint) lit(false); }
+  function lit(scroll) { const id = S.hand[S.sel], e = id && shelfOf(target(id)); if (!e) return; e.classList.add('lit'); const c = $('case'); if (scroll || innerWidth < 901) { const t = e.offsetTop - c.offsetTop; if (t < c.scrollTop || t + e.offsetHeight > c.scrollTop + c.clientHeight) c.scrollTo({ top: t - c.clientHeight / 2 + e.offsetHeight / 2, behavior: calm ? 'auto' : 'smooth' }); } }
+  $('lumos').onclick = () => { if (!S.lumos || S.over) return; if (!S.hand.length) return say(T('first'), 'bad'); if (document.querySelector('.shelf.lit')) return; S.lumos--; hud(); lit(true); SFX.magic(); };
+
+  /* шкаф */
+  const shelfOf = sec => $('shelves').querySelector(`[data-sec="${sec}"]`);
+  function shelves() {
+    $('shelves').replaceChildren(...S.order.map(sec => {
+      const b = make('button', 'shelf'), sp = make('span', 'spines'), tag = make('span', 'tag'), n = S.shelves[sec].length, cap = room(sec), closed = sec !== 'cart' && !S.sections.includes(sec); b.type = 'button'; b.dataset.sec = sec; tag.append(make('span', '', nameOf(sec)));
+      if (closed) { b.classList.add('shut'); b.disabled = true; sp.textContent = T('shut', { n: SECTIONS.find(s => s[0] === sec)[3] - (load().completedSections || []).length }); }
+      else { S.shelves[sec].forEach(id => sp.append(spine(id))); tag.append(make('em', '', n + '/' + cap)); b.classList.toggle('full', n >= cap); b.onclick = () => put(sec); }
+      b.append(sp, tag); return b;
+    })); glow();
+  }
+  const spine = id => { const i = make('i'); i.style.cssText = `--h:${80 + id * 37 % 19}%;background-image:url("корешок ${S.look[id]}.webp")`; i.title = ALL[id].name[lang]; return i; };
+  function put(sec) {
+    if (S.over) return; if (!S.hand.length) { say(T('first'), 'bad'); return; }
+    const id = S.hand[S.sel], right = target(id), e = shelfOf(sec), from = $('cards').children[S.sel];
+    if (sec !== right) {
+      S.miss++; S.run = 0; S.clean[sec] = S.clean[right] = false; S.score = Math.max(0, S.score - C.fine); e.classList.remove('no'); void e.offsetWidth; e.classList.add('no'); fly(id, from, e, 200); say(C.hint ? T('wrong_e', { s: nameOf(right) }) : T('wrong'), 'bad'); SFX.bad(); if (navigator.vibrate) navigator.vibrate(60); hud(); if (S.trial && S.trial.strict) finish('fail'); return;
+    }
+    S.shelves[sec].push(id); S.hand.splice(S.sel, 1); S.placed++; S.run++; S.best = Math.max(S.best, S.run); S.score += C.book * multi();
+    const mark = spine(id); fly(id, from, e); if (!calm) { mark.style.visibility = 'hidden'; setTimeout(() => { mark.style.visibility = ''; mark.classList.add('new'); spark(...mid(mark), 12); }, 340); } e.firstElementChild.append(mark); e.querySelector('em').textContent = S.shelves[sec].length + '/' + room(sec); SFX.good(S.run);
+    if (S.run % 5 === 0 && S.run <= 15) say(T('mult', { n: S.run, m: multi() }));
+    if (S.shelves[sec].length >= room(sec)) {
+      e.classList.add('full'); S.score += C.row; later(() => { SFX.row(); say(T('shelf_ok', { s: nameOf(sec), p: C.row })); const r = e.getBoundingClientRect(); for (let i = 0; i < 5; i++) spark(r.left + r.width * (i + .5) / 5, r.top + r.height * .6, 9); }, 420);
+      if (sec !== 'cart') { S.rows++; quest('rows', S.rows); if (S.clean[sec]) quest('clean', 1); const d = load().completedSections || []; if (!d.includes(sec)) save({ completedSections: [...d, sec] }); }
+    }
+    quest('books', S.placed); quest('score', S.score); quest('streak', S.run); cards(); hud(); if (S.placed >= S.total) { S.over = true; later(() => finish('win'), 1100); }
+  }
+
+  /* перетаскивание мышью: с пола и из рук сразу на полку */
+  let dragged = false;
+  function grab(e, id, b) {
+    if (e.pointerType !== 'mouse' || e.button) return; dragged = false; const x0 = e.clientX, y0 = e.clientY; let g = null, over = null;
+    const move = m => { if (!g) { if (Math.hypot(m.clientX - x0, m.clientY - y0) < 7 || S.over) return; dragged = true; if (S.wild[id] > 0) { stop(); calmDown(id, b); return; } g = cover(id, 'div'); g.classList.add('drag'); g.style.cssText += `;--w:${W * .9}px;--f:${W * .097}px`; document.body.append(g); b.style.opacity = .3; } g.style.left = m.clientX - W * .45 + 'px'; g.style.top = m.clientY - W * .6 + 'px'; const t = document.elementFromPoint(m.clientX, m.clientY), s = t && t.closest('.shelf:not(.shut)'); if (s !== over) { if (over) over.classList.remove('over'); if (s) s.classList.add('over'); over = s; } };
+    const stop = () => { removeEventListener('pointermove', move); removeEventListener('pointerup', drop); removeEventListener('pointercancel', stop); if (g) g.remove(); b.style.opacity = ''; if (over) over.classList.remove('over'); setTimeout(() => { dragged = false; }, 0); };
+    const drop = () => { const s = over, had = !!g; stop(); if (!had) return; const h = S.hand.indexOf(+id); if (h >= 0) { if (s) { S.sel = h; put(s.dataset.sec); } return; } if (s && S.floor.includes(+id)) { if (S.hand.length >= C.hand) C.hand++, take(id, b), C.hand--; else take(id, b); S.sel = S.hand.length - 1; cards(); put(s.dataset.sec); } else take(id, b); };
+    addEventListener('pointermove', move); addEventListener('pointerup', drop); addEventListener('pointercancel', stop);
+  }
+
+  /* ---------- Библиотека живая ---------- */
+  function happen() {
+    if (S.over) return; later(happen, rnd(32000, 58000)); if (!$('leave').hidden || document.hidden) return;
+    const list = ['gold', 'gold', 'two', 'polt']; if (!(S.trial && S.trial.dark)) list.push('fog'); if (!S.trial || S.order.length > 2) list.push('swap'); let k = list[Math.random() * list.length | 0]; if (k === S.last) k = 'gold'; S.last = k; EVENTS[k]();
+  }
+  const EVENTS = {
+    fog() { say(T('e_fog'), 'event'); game.classList.add('fog'); later(() => game.classList.remove('fog'), 16000); },
+    two() { say(T('e_two'), 'event'); S.twice = true; hud(); later(() => { S.twice = false; hud(); }, 30000); SFX.magic(); },
+    swap() { say(T('e_swap'), 'event'); const live = S.order.filter(o => o === 'cart' || S.sections.includes(o)), m = mix(live); let i = 0; const was = {}; live.forEach(o => { was[o] = shelfOf(o).getBoundingClientRect(); }); S.order = S.order.map(o => live.includes(o) ? m[i++] : o); shelves(); if (!calm) live.forEach(o => { const e = shelfOf(o), r = e.getBoundingClientRect(); e.animate([{ transform: `translate(${was[o].left - r.left}px,${was[o].top - r.top}px)`, zIndex: 2 }, { transform: 'none', zIndex: 2 }], { duration: 900, easing: 'cubic-bezier(.5,0,.2,1)' }); }); tone(60, 'sawtooth', .8, .16); },
+    polt() { const can = S.order.filter(o => S.shelves[o].length && S.shelves[o].length < room(o)); let stolen = null; if (can.length) { const o = can[Math.random() * can.length | 0]; stolen = S.shelves[o].pop(); const e = shelfOf(o); S.placed--; const last = e.firstElementChild.lastElementChild; e.querySelector('em').textContent = S.shelves[o].length + '/' + room(o); S.slot[stolen] = Math.max(-1, ...S.floor.map(id => S.slot[id])) + 1; S.floor.push(stolen); add(stolen); fly(stolen, last, floor, 300); last.remove(); hud(); } const at = mix(S.floor.map(id => S.slot[id])); S.floor.forEach((id, i) => { S.slot[id] = at[i]; }); layout(); say(T(stolen ? 'e_polt' : 'e_polt0'), 'event'); if (!calm) floor.animate([{ transform: 'none' }, { transform: 'translate(-7px,4px)' }, { transform: 'translate(6px,-5px)' }, { transform: 'none' }], { duration: 420 }); SFX.growl(); },
+    gold() { say(T('e_gold'), 'event'); const g = $('gold'), w = floor.clientWidth, h = floor.clientHeight; g.hidden = false; SFX.magic(); const k = Math.random() < .5, pts = [-110, .2, .45, .7, 1].map((p, i) => ({ transform: `translate(${i ? w * p + (i === 4 ? 40 : 0) : -110}px,${h * (.15 + Math.random() * .55)}px)` })); if (k) pts.reverse(); const a = g.animate(pts, { duration: innerWidth < 901 ? 7000 : 8000, easing: 'linear' }); a.onfinish = () => { g.hidden = true; }; g.onclick = () => { if (g.hidden || S.over) return; const p = C.book * 5; const [x, y] = mid(g); a.cancel(); g.hidden = true; S.score += p; spark(x, y, 50); SFX.row(); say(T('gold_ok', { p })); hud(); quest('score', S.score); }; },
+  };
+  floor.addEventListener('pointermove', e => { const r = floor.getBoundingClientRect(); floor.style.setProperty('--lx', e.clientX - r.left + 'px'); floor.style.setProperty('--ly', e.clientY - r.top + 'px'); }); floor.addEventListener('pointerdown', e => { const r = floor.getBoundingClientRect(); floor.style.setProperty('--lx', e.clientX - r.left + 'px'); floor.style.setProperty('--ly', e.clientY - r.top + 'px'); });
+  let hush = 0; function say(t, c = '') { const s = $('say'); if (s.classList.contains('event') && s.classList.contains('on') && c !== 'event') { if (Date.now() < s.until) return; } s.textContent = t; s.className = 'on ' + c; s.until = Date.now() + 2600; clearTimeout(hush); hush = setTimeout(() => s.classList.remove('on'), c === 'event' ? 5200 : 2500); }
+
+  /* ---------- Итог ---------- */
+  function finish(how) {
+    S.over = true; clearInterval(beat); const win = how === 'win', s = load(), p = { totalBooks: (s.totalBooks || 0) + S.placed, totalMistakes: (s.totalMistakes || 0) + S.miss, bestScore: Math.max(s.bestScore || 0, S.score) };
+    if (win) { p.wins = (s.wins || 0) + 1; if (!S.trial) p.fastestWin = Math.min(s.fastestWin || 99999, S.spent); if (!S.miss) p.flawlessWins = (s.flawlessWins || 0) + 1; if (S.trial) { p.challengeDone = [...new Set([...(s.challengeDone || []), S.trial.id])]; p['ch_best_' + S.trial.id] = Math.max(s['ch_best_' + S.trial.id] || 0, S.score); } else if (level === 'hard' || level === 'hell') p[level + 'Wins'] = (s[level + 'Wins'] || 0) + 1; }
+    save(p); if (win) quest('win', 1); $('e_head').textContent = T(how); $('e_text').textContent = T(how + '_d'); $('stamp').textContent = T(win ? 's_win' : 's_lose'); $('stamp').style.animation = 'none'; void $('stamp').offsetWidth; $('stamp').style.animation = '';
+    const rate = S.miss / Math.max(1, S.placed + S.miss), rows = [[S.trial ? 'r_trial' : 'r_diff', S.trial ? S.trial.name[lang] : T(level)], ['books', S.placed + ' / ' + S.total], ['score', S.score], ['r_time', span(S.spent)], ['r_miss', S.miss], ['r_streak', S.best]]; if (win) rows.push(['r_mark', T(!S.miss ? 'm1' : rate < .1 ? 'm2' : rate < .25 ? 'm3' : 'm4')]);
+    const dl = make('dl'); rows.forEach(([k, v]) => dl.append(make('dt', '', T(k)), make('dd', '', v))); $('e_rows').replaceChildren(dl); const fresh = openNow().filter(x => !S.before.includes(x)); $('news').textContent = fresh.length ? T('opened', { s: fresh.map(nameOf).join(', ') }) : '';
+    setTimeout(() => { if (!S || !S.over) return; $('end').hidden = false; $('e_head').focus(); if (win) { SFX.win(); for (let i = 0; i < 6; i++) setTimeout(() => spark(rnd(.1, .9) * innerWidth, rnd(.1, .5) * innerHeight, 26), i * 220); } else SFX.lose(); setTimeout(medals, 1200); }, win ? 0 : 500);
+  }
+  function home() { timers.forEach(clearTimeout); clearInterval(beat); S = null; game.hidden = true; $('end').hidden = $('leave').hidden = true; document.documentElement.classList.remove('play'); wantMusic = false; sing(); page(); scrollTo({ top: 0, behavior: 'instant' }); }
+  $('start').onclick = () => start(null); $('again').onclick = () => start(S.trial); $('home').onclick = home; $('exit').onclick = () => { $('leave').hidden = false; $('stay').focus(); }; $('stay').onclick = () => { $('leave').hidden = true; }; $('go').onclick = home;
+  addEventListener('keydown', e => { if (!S || S.over || e.ctrlKey || e.metaKey) return; if (!$('leave').hidden) { if (e.key === 'Escape') $('leave').hidden = true; return; } if (/^[0-9]$/.test(e.key)) { const i = (+e.key + 9) % 10; if (i < S.hand.length) { S.sel = i; cards(); } } else if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && S.hand.length) { S.sel = (S.sel + (e.key === 'ArrowLeft' ? -1 : 1) + S.hand.length) % S.hand.length; cards(); } else if (e.key === 'Escape') $('exit').click(); });
+  game.addEventListener('pointerdown', e => e.stopPropagation()); ['end', 'leave'].forEach(i => $(i).addEventListener('pointerdown', e => e.stopPropagation()));
+  let rs = 0; addEventListener('resize', () => { clearTimeout(rs); rs = setTimeout(() => { if (!S) return; S.w = 0; layout(); cards(); }, 150); });
+  if (document.fonts) document.fonts.load('16px Anticva'); page();
+  window.library = { start, event: k => EVENTS[k](), get state() { return S; }, target: id => target(id), trials: TRIALS };
+})();
+</script>
+</body>
+</html>
