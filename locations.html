@@ -622,6 +622,7 @@ document.addEventListener('keydown', e => {
 </script>
 <!-- свежий список мест при каждом открытии -->
 <script>document.write('<script src="Локации/места.js?' + Date.now() + '"><\/script>');</script>
+<script>(window.МЕСТА || []).forEach(m => (m.ссылки || []).forEach(s => { if (/Клуб спеллдрайва/.test(s[1])) { s[0] = s[0].replace("Клуб спеллдрайва", "Клуб квиддича"); s[1] = "clubs.html#Клуб квиддича"; } }));</script>
 <script>
 /* ===== Атлас ===== */
 (() => {
