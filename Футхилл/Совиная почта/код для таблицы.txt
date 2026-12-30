@@ -1,0 +1,92 @@
+/* СОВИНАЯ ПОЧТА. Этот код вставляется в таблицу Google: Расширения → Apps Script.
+   Листы «Письма» и «Игроки» появятся сами после первого письма или входа. */
+
+var ЛИСТЫ = {
+  'Письма': ['Номер', 'Когда', 'Отправитель', 'Подпись', 'Кому', 'Характер', 'Текст', 'Прочитано', 'Сожжено'],
+  'Игроки': ['Имя', 'Тайное слово (зашифровано)', 'Соль', 'Первый вход']
+};
+var ВИДЫ = ['нежное', 'сплетница', 'плаксивое', 'ворчливое', 'чопорное', 'гневное'];
+var В_ДЕНЬ = 30;        // сколько писем в день может отправить один человек
+var ДЛИНА = 1500;       // самое длинное письмо
+
+function doGet() { return ответ({ ok: true, почта: 'работает' }); }
+
+function doPost(e) {
+  var замок = LockService.getScriptLock();
+  try {
+    замок.waitLock(20000);
+    var q = JSON.parse(e.postData.contents);
+    var имя = чисто(q.n, 24), слово = String(q.w || '');
+    if (!имя || !/^[0-9a-f]{64}$/.test(слово)) return ответ({ ok: false, err: 'bad' });
+    var кэш = CacheService.getScriptCache(), счёт = 'x' + ключ(имя), промахи = +(кэш.get(счёт) || 0);
+    if (промахи >= 8) return ответ({ ok: false, err: 'wait' });
+    var игрок = найти(имя), новый = false;
+    if (!игрок) {
+      if (q.a !== 'in') return ответ({ ok: false, err: 'who' });
+      игрок = записать(имя, слово); новый = true;
+    } else if (!игрок.хеш) {
+      сменить(игрок, слово); новый = true;
+    } else if (игрок.хеш !== шифр(игрок.соль, слово)) {
+      кэш.put(счёт, String(промахи + 1), 600);
+      return ответ({ ok: false, err: 'word' });
+    }
+    if (промахи) кэш.remove(счёт);
+    if (q.a === 'in' || q.a === 'box') return ответ({ ok: true, isNew: новый, name: игрок.имя, box: ящик(игрок.имя), names: q.a === 'in' ? имена() : undefined });
+    if (q.a === 'peek') return ответ({ ok: true, c: ящик(игрок.имя).filter(function (p) { return !p.r; }).length });
+    if (q.a === 'send') return отправить(игрок.имя, q, кэш);
+    if (q.a === 'read') return ответ({ ok: отметить(игрок.имя, q.id, 8) });
+    if (q.a === 'burn') return ответ({ ok: отметить(игрок.имя, q.id, 9) });
+    return ответ({ ok: false, err: 'bad' });
+  } catch (ошибка) {
+    return ответ({ ok: false, err: 'fail' });
+  } finally {
+    try { замок.releaseLock(); } catch (x) {}
+  }
+}
+
+function отправить(от, q, кэш) {
+  var кому = чисто(q.to, 24), текст = String(q.t || '').trim().slice(0, ДЛИНА), вид = ВИДЫ.indexOf(q.k) >= 0 ? q.k : 'нежное';
+  if (!кому || !текст) return ответ({ ok: false, err: 'empty' });
+  var день = 'd' + ключ(от) + Utilities.formatDate(new Date(), 'GMT', 'yyyyMMdd'), n = +(кэш.get(день) || 0);
+  if (n >= В_ДЕНЬ) return ответ({ ok: false, err: 'many' });
+  кэш.put(день, String(n + 1), 21600);
+  var знаком = найти(кому);
+  лист('Письма').appendRow([Utilities.getUuid().slice(0, 13), new Date(), текстом(от), текстом(чисто(q.s, 40)), текстом(знаком ? знаком.имя : кому), вид, текстом(текст), '', '']);
+  return ответ({ ok: true, known: !!знаком });
+}
+
+function ящик(имя) {
+  var к = ключ(имя);
+  return строки('Письма').filter(function (r) { return r[0] && ключ(r[4]) === к && !r[8]; }).slice(-60).map(function (r) {
+    return { id: String(r[0]), d: r[1] instanceof Date ? r[1].getTime() : 0, s: String(r[3] || ''), k: ВИДЫ.indexOf(r[5]) >= 0 ? r[5] : 'нежное', t: String(r[6]).slice(0, ДЛИНА), r: r[7] ? 1 : 0 };
+  });
+}
+
+function отметить(имя, id, столбец) {
+  var все = строки('Письма'), к = ключ(имя);
+  for (var i = 0; i < все.length; i++) if (String(все[i][0]) === String(id) && ключ(все[i][4]) === к) {
+    лист('Письма').getRange(i + 2, столбец).setValue(new Date()); return true;
+  }
+  return false;
+}
+
+function найти(имя) {
+  var все = строки('Игроки'), к = ключ(имя);
+  for (var i = 0; i < все.length; i++) if (ключ(все[i][0]) === к) return { имя: String(все[i][0]), хеш: String(все[i][1] || ''), соль: String(все[i][2] || ''), ряд: i + 2 };
+  return null;
+}
+function записать(имя, слово) { var соль = Utilities.getUuid(); лист('Игроки').appendRow([текстом(имя), шифр(соль, слово), соль, new Date()]); return { имя: имя }; }
+function сменить(игрок, слово) { var соль = Utilities.getUuid(); лист('Игроки').getRange(игрок.ряд, 2, 1, 2).setValues([[шифр(соль, слово), соль]]); }
+function имена() { return строки('Игроки').map(function (r) { return String(r[0]); }).filter(String).slice(-300); }
+
+function лист(название) {
+  var t = SpreadsheetApp.getActiveSpreadsheet(), l = t.getSheetByName(название);
+  if (!l) { l = t.insertSheet(название); l.appendRow(ЛИСТЫ[название]); l.setFrozenRows(1); }
+  return l;
+}
+function строки(название) { var l = лист(название), n = l.getLastRow(); return n < 2 ? [] : l.getRange(2, 1, n - 1, ЛИСТЫ[название].length).getValues(); }
+function ключ(s) { return String(s).trim().toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' '); }
+function чисто(s, n) { return String(s || '').replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n); }
+function текстом(s) { return /^[=+\-@']/.test(s) ? "'" + s : s; } // чтобы таблица не приняла письмо за формулу
+function шифр(соль, слово) { return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, соль + ':' + слово).map(function (b) { return ('0' + (b & 255).toString(16)).slice(-2); }).join(''); }
+function ответ(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
